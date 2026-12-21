@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no" />
+<title>Tham quan 3D Nội Thất Modern Luxury · Tòa CHC01 Thanh Hà</title>
+<link rel="icon" href="data:,">
+<style>
+  :root {
+    --bg: #061318;
+    --panel: rgba(7, 22, 26, 0.84);
+    --panel-strong: rgba(5, 16, 20, 0.92);
+    --cyan: #24e5c8;
+    --gold: #f2c44b;
+    --gold-soft: #fce29a;
+    --text: #f4f8f9;
+    --muted: rgba(220, 238, 240, 0.72);
+    --border: rgba(36, 229, 200, 0.28);
+    --font: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: var(--bg); color: var(--text); font-family: var(--font);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
+  #stage:active { cursor: grabbing; }
+
+  /* Màn tải mượt < 1s */
+  #loader {
+    position: fixed; inset: 0; z-index: 50;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(circle at 50% 42%, #0e2c33 0%, #061318 72%);
+    transition: opacity 0.36s ease, visibility 0.36s ease;
+  }
+  #loader.off { opacity: 0; visibility: hidden; pointer-events: none; }
+  .spin {
+    width: 46px; height: 46px; border-radius: 50%;
+    border: 3px solid rgba(36, 229, 200, 0.20);
+    border-top-color: var(--gold); border-right-color: var(--cyan);
+    animation: sp 0.85s linear infinite;
+  }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  #loader b { font-size: 18px; letter-spacing: 0.4px; color: var(--text); }
+  #loader span { font-size: 13px; color: var(--muted); }
+
+  /* Thanh tiêu đề góc trên */
+  .top-bar {
+    position: fixed; top: max(12px, env(safe-area-inset-top)); left: 12px; right: 12px; z-index: 20;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    pointer-events: none;
+  }
+  .head-card {
+    pointer-events: auto;
+    background: var(--panel); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 16px;
+    padding: 10px 14px; max-width: min(440px, calc(100vw - 140px));
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.7px; color: var(--cyan); text-transform: uppercase;
+  }
+  .kicker i {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--cyan);
+    box-shadow: 0 0 8px var(--cyan);
+  }
+  .head-title {
+    margin-top: 3px; font-size: 18px; font-weight: 800; line-height: 1.22; color: #fff;
+  }
+  .head-specs {
+    margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px;
+  }
+  .pill {
+    font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(36, 229, 200, 0.22);
+    color: var(--text); white-space: nowrap;
+  }
+  .pill.gold { color: var(--gold); border-color: rgba(242, 196, 75, 0.45); background: rgba(242, 196, 75, 0.11); }
+  .pill.cyan { color: var(--cyan); }
+
+  .top-right {
+    pointer-events: auto; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  }
+  .top-actions { display: flex; align-items: center; gap: 8px; }
+  .btn-exit {
+    appearance: none; border: 1px solid rgba(242, 196, 75, 0.55);
+    background: var(--panel-strong); color: var(--gold-soft);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    padding: 9px 14px; border-radius: 999px; font: 700 13px/1 var(--font);
+    white-space: nowrap; cursor: pointer; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+    transition: transform 0.15s, background 0.15s;
+  }
+  .btn-exit:hover { background: rgba(242, 196, 75, 0.18); color: #fff; }
+  .btn-exit:active { transform: scale(0.96); }
+  .btn-icon {
+    appearance: none; border: 1px solid var(--border);
+    background: var(--panel); color: var(--cyan);
+    padding: 9px 11px; border-radius: 999px; font: 700 12px/1 var(--font);
+    cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .btn-icon[aria-pressed="true"] { background: rgba(36, 229, 200, 0.18); border-color: var(--cyan); color: #fff; }
+
+  /* Radar mặt bằng 60 FPS góc trên-phải */
+  #radar-wrap {
+    background: rgba(6, 17, 23, 0.86); border: 1px solid rgba(36, 229, 200, 0.42);
+    border-radius: 14px; padding: 6px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    transition: opacity 0.25s, transform 0.25s;
+  }
+  #radar-wrap.hidden { opacity: 0; pointer-events: none; transform: scale(0.94); display: none; }
+  #radar { display: block; width: 176px; height: 158px; border-radius: 8px; }
+
+  /* Thanh điều khiển nổi phía dưới */
+  .dock {
+    position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20;
+    transform: translateX(-50%); width: min(680px, calc(100vw - 20px));
+    background: var(--panel-strong); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border); border-radius: 20px;
+    padding: 10px 12px 9px; display: flex; flex-direction: column; gap: 8px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.48);
+  }
+  .room-row {
+    display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+  .room-row::-webkit-scrollbar { display: none; }
+  .chip {
+    appearance: none; border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(255, 255, 255, 0.06); color: var(--text);
+    padding: 7px 12px; border-radius: 999px; font: 600 12px/1.1 var(--font);
+    white-space: nowrap; cursor: pointer; transition: all 0.16s;
+  }
+  .chip:hover { border-color: rgba(36, 229, 200, 0.55); background: rgba(36, 229, 200, 0.12); }
+  .chip[aria-pressed="true"] {
+    background: linear-gradient(135deg, rgba(242, 196, 75, 0.95), #d9a42c);
+    color: #071418; border-color: #f8dd89; font-weight: 800;
+  }
+  .chip.mode[aria-pressed="true"] {
+    background: rgba(36, 229, 200, 0.22); color: var(--cyan); border-color: var(--cyan); font-weight: 700;
+  }
+
+  .ctrl-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+  }
+  .btn-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .walk-pad { display: none; align-items: center; gap: 6px; }
+  .dock.mode-free .walk-pad { display: flex; }
+  .dock.mode-dollhouse .play-ctrls, .dock.mode-free .play-ctrls { display: none; }
+
+  .scrubber {
+    position: relative; width: 100%; height: 16px; display: flex; align-items: center; cursor: pointer;
+  }
+  .dock.mode-dollhouse .scrubber, .dock.mode-free .scrubber { display: none; }
+  .scrub-bg {
+    width: 100%; height: 5px; border-radius: 99px; background: rgba(255, 255, 255, 0.14); overflow: hidden;
+  }
+  #scrub-fill {
+    height: 100%; width: 0%; border-radius: 99px;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+  }
+  .dock-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 11px; color: var(--muted);
+  }
+  #room-now { color: var(--gold-soft); font-weight: 700; }
+
+  /* Tối ưu riêng cho màn hình điện thoại nhỏ */
+  @media (max-width: 600px) {
+    .head-card { padding: 8px 10px; max-width: calc(100vw - 156px); border-radius: 13px; }
+    .kicker { font-size: 9.5px; }
+    .head-title { font-size: 14.5px; }
+    .pill { font-size: 10px; padding: 2px 6px; }
+    .btn-exit, .btn-icon { padding: 7px 10px; font-size: 11.5px; }
+    #radar { width: 126px; height: 114px; }
+    .dock { padding: 8px 10px 7px; border-radius: 16px; gap: 6px; }
+    .chip { padding: 6px 10px; font-size: 11.5px; }
+    .dock-foot .hint-txt { display: none; }
+  }
+</style>
+<script type="importmap">
+{
+  "imports": {
+    "three": "./vendor/three.module.min.js"
+  }
+}
+</script>
+</head>
+<body>
+<canvas id="stage" aria-label="Không gian 3D căn hộ mẫu TDCB38"></canvas>
+
+<div id="loader">
+  <div class="spin"></div>
+  <b id="load-title">Đang mở căn hộ 3D…</b>
+  <span id="load-sub">Khởi tạo nội thất Modern Luxury TDCB38 · 60 FPS</span>
+</div>
+
+<div class="top-bar">
+  <div class="head-card">
+    <div class="kicker"><i></i><span>3D MODERN LUXURY · TÒA CHC01</span></div>
+    <div class="head-title" id="ui-title">Căn hộ CH:05 · Tầng 08</div>
+    <div class="head-specs" id="ui-specs"></div>
+  </div>
+  <div class="top-right">
+    <div class="top-actions">
+      <button id="btn-radar" class="btn-icon" type="button" aria-pressed="true" title="Hiện/ẩn Radar mặt bằng">Radar</button>
+      <button id="btn-exit" class="btn-exit" type="button">✕ Thoát</button>
+    </div>
+    <div id="radar-wrap">
+      <canvas id="radar" width="352" height="316"></canvas>
+    </div>
+  </div>
+</div>
+
+<div class="dock mode-auto" id="dock">
+  <div class="room-row" id="room-chips" role="group" aria-label="Đi nhanh tới từng phòng"></div>
+  <div class="ctrl-row">
+    <div class="btn-group" role="group" aria-label="Chế độ xem">
+      <button id="m-auto" class="chip mode" type="button" aria-pressed="true">▶ Đi bộ tự động</button>
+      <button id="m-doll" class="chip mode" type="button" aria-pressed="false">🏛 Cắt mái 3D</button>
+      <button id="m-free" class="chip mode" type="button" aria-pressed="false">✥ Tự đi bộ</button>
+    </div>
+    <div class="btn-group play-ctrls">
+      <button id="btn-prev" class="chip" type="button" aria-label="Phòng trước">‹</button>
+      <button id="btn-play" class="chip" type="button">❚❚ Tạm dừng</button>
+      <button id="btn-next" class="chip" type="button" aria-label="Phòng sau">›</button>
+    </div>
+    <div class="walk-pad">
+      <button id="btn-back" class="chip" type="button">▼ Lùi</button>
+      <button id="btn-fwd" class="chip" type="button">▲ Tiến</button>
+    </div>
+  </div>
+  <div class="scrubber" id="scrubber" role="slider" aria-label="Tiến độ tham quan">
+    <div class="scrub-bg"><div id="scrub-fill"></div></div>
+  </div>
+  <div class="dock-foot">
+    <span id="room-now">Mô hình 3D cắt mái · TDCB38</span>
+    <span class="hint-txt" id="hint-txt">Kéo/vuốt xoay 360° · Bấm phòng để chuyển nhanh</span>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from './vendor/RoomEnvironment.js';
+import { buildInteractiveTDCB38Scene } from './scene_interactive_tdcb38.mjs';
+
+const qs = new URLSearchParams(location.search);
+const unitCode = (qs.get('unit') || 'CH:05').toUpperCase();
+const floorRaw = qs.get('floor') || '8';
+const floorNum = String(floorRaw).replace(/^0+/, '') || '8';
+const floorLabel = /^\d+$/.test(floorNum) ? `Tầng ${floorNum.padStart(2, '0')}` : floorRaw;
+const isEmbed = qs.get('embed') === '1';
+
+const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
+const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || Math.min(innerWidth, innerHeight) < 820;
+
+const $ = id => document.getElementById(id);
+const canvas = $('stage');
+const radarCanvas = $('radar');
+const rg = radarCanvas.getContext('2d');
+
+// Mặc định thu gọn Radar trên điện thoại nhỏ (< 560px) để ưu tiên tối đa khung nhìn 3D, bấm 1 chạm là mở lại!
+let radarVisible = innerWidth >= 560;
+const syncRadarUI = () => {
+  $('radar-wrap').classList.toggle('hidden', !radarVisible);
+  $('btn-radar').setAttribute('aria-pressed', String(radarVisible));
+};
+syncRadarUI();
+$('btn-radar').onclick = () => { radarVisible = !radarVisible; syncRadarUI(); };
+
+// Nút thoát (nếu nhúng trong chc01-3d thì gửi postMessage, nếu mở độc lập thì quay lại trang 3D!)
+function exitTour() {
+  if (isEmbed && window.parent !== window) {
+    window.parent.postMessage({ type: 'tdcb-close' }, '*');
+  } else if (history.length > 1) {
+    history.back();
+  } else {
+    location.href = '../';
+  }
+}
+$('btn-exit').onclick = exitTour;
+addEventListener('keydown', e => { if (e.key === 'Escape') exitTour(); });
+
+// Khởi tạo WebGL2 60 FPS siêu mượt (Shadow Map tĩnh hóa + RoomEnvironment IBL + ACES Filmic!)
+const renderer = new THREE.WebGLRenderer({
+  canvas, antialias: true, powerPreference: 'high-performance', alpha: false,
+});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+renderer.setSize(innerWidth, innerHeight, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false; // 0 ms shadow cost trong lúc đi bộ -> 60 FPS ổn định trên iPhone/iPad!
+renderer.localClippingEnabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 0.90;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x071419);
+
+const pmrem = new THREE.PMREMGenerator(renderer);
+const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environment = envTex;
+scene.environmentIntensity = 0.56;
+
+const camera = new THREE.PerspectiveCamera(62, innerWidth / Math.max(1, innerHeight), 0.06, 260);
+
+// Nạp dữ liệu căn hộ (~18 KB gzipped!)
+$('load-title').textContent = `Đang mở căn hộ ${unitCode} · ${floorLabel}`;
+const unitsIdx = await fetch('./data/units.json').then(r => r.json());
+const meta = unitsIdx[unitCode] || unitsIdx['CH:05'] || Object.values(unitsIdx)[0];
+const spec = await fetch(`./data/${meta.arch}.json`).then(r => r.json());
+
+$('ui-title').textContent = `Căn hộ ${meta.code} · ${floorLabel}`;
+$('ui-specs').innerHTML = [
+  `<span class="pill gold">${meta.grossStr} tim tường</span>`,
+  `<span class="pill cyan">${meta.kindChip}</span>`,
+  `<span class="pill">${meta.dimsStr}</span>`,
+].join('');
+document.title = `3D Căn hộ ${meta.code} (${meta.grossStr}) · Tòa CHC01 Thanh Hà`;
+
+const ctrl = buildInteractiveTDCB38Scene(scene, spec, {
+  isMobile, maxAniso, unitCode: meta.code, floorLabel, skyYaw: meta.skyYaw,
+});
+await ctrl.readyPromise;
+
+// Nướng bóng đổ lần đầu & gỡ màn chờ!
+renderer.shadowMap.needsUpdate = true;
+$('loader').classList.add('off');
+
+// Dựng danh sách nút chọn nhanh từng phòng
+const roomChipsEl = $('room-chips');
+const chipEls = ctrl.stops.map((st, idx) => {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'chip'; b.textContent = st.name;
+  b.dataset.idx = String(idx);
+  b.onclick = () => jumpToStop(idx);
+  roomChipsEl.appendChild(b);
+  return b;
+});
+
+// ── Trạng thái điều khiển 3 chế độ (auto · dollhouse · free) ──
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const smooth = u => { const c = clamp(u, 0, 1); return c * c * (3 - 2 * c); };
+const seg = (t, a, b) => clamp((t - a) / Math.max(1e-4, b - a), 0, 1);
+
+let mode = 'auto'; // 'auto' | 'dollhouse' | 'free'
+let playing = true;
+let tourTime = 0;
+let extraYaw = 0, extraPitch = 0;
+
+// Dollhouse orbit state (tự căn vừa khít 4 cạnh trên cả màn hình dọc iPhone & màn ngang Desktop!)
+const fitDollDist = () => {
+  const asp = innerWidth / Math.max(1, innerHeight);
+  return asp < 1
+    ? Math.max(17.5, ctrl.diag * Math.min(2.65, 1.18 / Math.max(0.42, asp)))
+    : Math.max(12.2, ctrl.diag * 1.16);
+};
+const baseDist = fitDollDist();
+const doll = { ang: -0.52, elev: 0.84, dist: baseDist, targetAng: -0.52, targetElev: 0.84, targetDist: baseDist };
+
+// Free-walk state
+const freePose = { x: 0, y: 1.46, z: 0, yaw: 0, pitch: 0, door: 1 };
+let walkFwd = 0, walkPush = 0;
+const keys = new Set();
+
+// Hiệu ứng chuyển mượt giữa Dollhouse <-> Inside (0 = cắt mái 1.66m, 1 = tường trần kín 3.35m)
+let curRise = 0, curDoor = 0;
+let currentRoomName = 'Mô hình 3D cắt mái';
+
+function setMode(next) {
+  if (mode === next) return;
+  if (next === 'free') {
+    const p = ctrl.sampleWalk(Math.max(ctrl.introDuration, tourTime));
+    freePose.x = p.x; freePose.y = p.y; freePose.z = p.z;
+    freePose.yaw = p.yaw + extraYaw; freePose.pitch = clamp(p.pitch + extraPitch, -0.95, 0.95);
+    freePose.door = Math.max(curDoor, p.door);
+    walkFwd = 0; walkPush = 0;
+  } else if (next === 'auto') {
+    extraYaw = 0; extraPitch = 0;
+    if (tourTime < ctrl.introDuration) tourTime = 0;
+    playing = true;
+  } else if (next === 'dollhouse') {
+    doll.targetDist = fitDollDist();
+  }
+  mode = next;
+  $('dock').className = `dock mode-${mode}`;
+  $('m-auto').setAttribute('aria-pressed', String(mode === 'auto'));
+  $('m-doll').setAttribute('aria-pressed', String(mode === 'dollhouse'));
+  $('m-free').setAttribute('aria-pressed', String(mode === 'free'));
+  $('hint-txt').textContent = mode === 'dollhouse'
+    ? (isTouch ? '1 ngón xoay 360° · 2 ngón chụm phóng to' : 'Kéo chuột xoay 360° · Cuộn để phóng to/thu nhỏ')
+    : mode === 'free'
+      ? (isTouch ? 'Vuốt xoay 360° · Giữ ▲ Tiến / ▼ Lùi' : 'Kéo chuột xoay · Cuộn hoặc W A S D để tự đi')
+      : (isTouch ? 'Vuốt nhìn quanh 360° · Bấm tên phòng để chuyển nhanh' : 'Kéo chuột nhìn quanh 360° · Bấm tên phòng để chuyển nhanh');
+  updatePlayBtn();
+}
+
+function jumpToStop(idx) {
+  const st = ctrl.stops[clamp(idx, 0, ctrl.stops.length - 1)];
+  if (!st) return;
+  if (mode === 'dollhouse') setMode('auto');
+  if (mode === 'free') {
+    const p = ctrl.sampleWalk(st.viewTime);
+    freePose.x = p.x; freePose.y = p.y; freePose.z = p.z;
+    freePose.yaw = p.yaw; freePose.pitch = p.pitch;
+  } else {
+    tourTime = (st.viewTime || st.time) + 0.02;
+    extraYaw = 0; extraPitch = 0;
+    playing = true;
+    updatePlayBtn();
+  }
+}
+
+function updatePlayBtn() {
+  const done = tourTime >= ctrl.walkEnd - 0.05;
+  $('btn-play').textContent = done ? '↺ Xem lại' : (playing ? '❚❚ Tạm dừng' : '▶ Đi tiếp');
+}
+
+$('m-auto').onclick = () => setMode('auto');
+$('m-doll').onclick = () => setMode('dollhouse');
+$('m-free').onclick = () => setMode('free');
+$('btn-play').onclick = () => {
+  if (tourTime >= ctrl.walkEnd - 0.05) { tourTime = 0; extraYaw = 0; extraPitch = 0; playing = true; }
+  else playing = !playing;
+  updatePlayBtn();
+};
+$('btn-prev').onclick = () => {
+  const cur = ctrl.stops.findLastIndex(s => s.time <= tourTime + 0.15);
+  jumpToStop(Math.max(0, cur - 1));
+};
+$('btn-next').onclick = () => {
+  const cur = ctrl.stops.findLastIndex(s => s.time <= tourTime + 0.15);
+  jumpToStop(Math.min(ctrl.stops.length - 1, cur + 1));
+};
+
+// Thanh tua tiến độ
+const scrub = $('scrubber');
+let scrubbing = false;
+function scrubAt(clientX) {
+  const rect = scrub.getBoundingClientRect();
+  const frac = clamp((clientX - rect.left) / Math.max(1, rect.width), 0, 1);
+  tourTime = frac * ctrl.walkEnd;
+  extraYaw = 0; extraPitch = 0;
+  updatePlayBtn();
+}
+scrub.addEventListener('pointerdown', e => { scrubbing = true; scrub.setPointerCapture(e.pointerId); scrubAt(e.clientX); });
+scrub.addEventListener('pointermove', e => { if (scrubbing) scrubAt(e.clientX); });
+scrub.addEventListener('pointerup', () => { scrubbing = false; });
+scrub.addEventListener('pointercancel', () => { scrubbing = false; });
+
+// Nút giữ tiến/lùi cho điện thoại ở chế độ Tự đi bộ
+function bindHold(el, dir) {
+  const stop = () => { walkFwd = 0; };
+  el.addEventListener('pointerdown', e => { e.preventDefault(); walkFwd = dir; el.setPointerCapture(e.pointerId); });
+  el.addEventListener('pointerup', stop);
+  el.addEventListener('pointercancel', stop);
+  el.addEventListener('lostpointercapture', stop);
+}
+bindHold($('btn-fwd'), 1);
+bindHold($('btn-back'), -1);
+
+// Tương tác chuột & cảm ứng đa điểm (xoay 360° + pinch zoom Dollhouse)
+const pointers = new Map();
+let lastPinch = 0;
+canvas.addEventListener('contextmenu', e => e.preventDefault());
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+  if (e.buttons & 2 && mode === 'auto') setMode('free');
+  if (e.buttons & 2 && mode === 'free') walkFwd = 1;
+});
+canvas.addEventListener('pointermove', e => {
+  const prev = pointers.get(e.pointerId);
+  if (!prev) return;
+  const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
+  prev.x = e.clientX; prev.y = e.clientY;
+
+  if (pointers.size === 2 && mode === 'dollhouse') {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (lastPinch > 0) doll.targetDist = clamp(doll.targetDist * (lastPinch / Math.max(10, d)), 6.5, ctrl.diag * 2.5);
+    lastPinch = d;
+    return;
+  }
+  lastPinch = 0;
+
+  if (mode === 'dollhouse') {
+    doll.targetAng -= dx * 0.0065;
+    doll.targetElev = clamp(doll.targetElev + dy * 0.0055, 0.28, 1.42);
+  } else if (mode === 'free') {
+    freePose.yaw -= dx * 0.0046;
+    freePose.pitch = clamp(freePose.pitch - dy * 0.0036, -0.95, 0.95);
+  } else {
+    extraYaw -= dx * 0.0048;
+    extraPitch = clamp(extraPitch - dy * 0.0036, -0.75, 0.75);
+  }
+});
+function endPtr(e) {
+  pointers.delete(e.pointerId);
+  if (pointers.size < 2) lastPinch = 0;
+  if (e.pointerType === 'mouse' && !(e.buttons & 2)) walkFwd = 0;
+}
+canvas.addEventListener('pointerup', endPtr);
+canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  if (mode === 'dollhouse') {
+    doll.targetDist = clamp(doll.targetDist * Math.exp(e.deltaY * 0.0011), 6.5, ctrl.diag * 2.5);
+  } else {
+    if (mode === 'auto') setMode('free');
+    walkPush = clamp(walkPush - e.deltaY * 0.0026, -1.8, 1.8);
+  }
+}, { passive: false });
+
+addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+  if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)) {
+    if (mode === 'auto') setMode('free');
+    keys.add(k);
+  } else if (k === ' ') {
+    e.preventDefault();
+    if (mode === 'auto') $('btn-play').click();
+  }
+});
+addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+
+addEventListener('resize', () => {
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setSize(innerWidth, innerHeight, false);
+  camera.aspect = innerWidth / Math.max(1, innerHeight);
+  camera.updateProjectionMatrix();
+});
+
+// Vẽ Radar mặt bằng 60 FPS trực tiếp
+function drawRadar(camPx, camPy, yawRad, isDoll) {
+  if (!radarVisible) return;
+  const W = radarCanvas.width, H = radarCanvas.height;
+  rg.clearRect(0, 0, W, H);
+  rg.fillStyle = '#07151b'; rg.fillRect(0, 0, W, H);
+
+  // Lưới CAD mỏng
+  rg.strokeStyle = 'rgba(36,229,200,0.07)'; rg.lineWidth = 1;
+  for (let x = 0; x < W; x += 22) { rg.beginPath(); rg.moveTo(x, 0); rg.lineTo(x, H); rg.stroke(); }
+  for (let y = 0; y < H; y += 22) { rg.beginPath(); rg.moveTo(0, y); rg.lineTo(W, y); rg.stroke(); }
+
+  const B = ctrl.bounds;
+  const pad = 22;
+  const sc = Math.min((W - pad * 2) / Math.max(1, B.x1 - B.x0), (H - pad * 2 - 22) / Math.max(1, B.y1 - B.y0));
+  const ox = pad + (W - pad * 2 - (B.x1 - B.x0) * sc) * 0.5;
+  const oy = pad + 18 + (H - pad * 2 - 22 - (B.y1 - B.y0) * sc) * 0.5;
+  const mx = px => ox + (px - B.x0) * sc;
+  const my = py => oy + (py - B.y0) * sc;
+
+  rg.font = '800 13px "Be Vietnam Pro", sans-serif';
+  rg.fillStyle = '#24e5c8'; rg.textBaseline = 'top';
+  rg.fillText(`RADAR · ${meta.code}`, 12, 10);
+  rg.textAlign = 'right'; rg.fillStyle = '#fce29a';
+  rg.fillText('LIVE 60FPS', W - 12, 10);
+  rg.textAlign = 'left';
+
+  for (const rm of spec.radarRooms) {
+    const inside = !isDoll && camPx >= rm.x0 && camPx <= rm.x1 && camPy >= rm.y0 && camPy <= rm.y1;
+    const rx = mx(rm.x0), ry = my(rm.y0), rw = (rm.x1 - rm.x0) * sc, rh = (rm.y1 - rm.y0) * sc;
+    rg.fillStyle = inside ? 'rgba(36, 229, 200, 0.28)' : 'rgba(255, 255, 255, 0.04)';
+    rg.fillRect(rx, ry, rw, rh);
+    rg.font = '700 11px "Be Vietnam Pro", sans-serif';
+    rg.fillStyle = inside ? '#24e5c8' : 'rgba(220,238,240,0.48)';
+    rg.textAlign = 'center'; rg.textBaseline = 'middle';
+    rg.fillText(rm.label, rx + rw * 0.5, ry + rh * 0.5);
+  }
+  rg.textAlign = 'left';
+
+  rg.strokeStyle = 'rgba(218,248,245,0.88)'; rg.lineWidth = 2.2; rg.lineCap = 'round'; rg.lineJoin = 'round';
+  for (const w of spec.mota.walls) {
+    rg.beginPath();
+    w.pts.forEach(([px, py], i) => i === 0 ? rg.moveTo(mx(px), my(py)) : rg.lineTo(mx(px), my(py)));
+    rg.stroke();
+  }
+  rg.strokeStyle = 'rgba(36,229,200,0.75)'; rg.lineWidth = 1.6;
+  for (const r of spec.mota.rails) {
+    rg.beginPath();
+    r.forEach(([px, py], i) => i === 0 ? rg.moveTo(mx(px), my(py)) : rg.lineTo(mx(px), my(py)));
+    rg.stroke();
+  }
+
+  if (!isDoll) {
+    const cx = mx(clamp(camPx, B.x0 - 20, B.x1 + 20));
+    const cy = my(clamp(camPy, B.y0 - 20, B.y1 + 20));
+    const grad = rg.createRadialGradient(cx, cy, 3, cx, cy, 52);
+    grad.addColorStop(0, 'rgba(242,196,75,0.82)');
+    grad.addColorStop(0.6, 'rgba(36,229,200,0.34)');
+    grad.addColorStop(1, 'rgba(36,229,200,0)');
+    rg.fillStyle = grad;
+    rg.beginPath(); rg.moveTo(cx, cy); rg.arc(cx, cy, 52, yawRad - 0.56, yawRad + 0.56); rg.closePath(); rg.fill();
+    rg.beginPath(); rg.arc(cx, cy, 6, 0, Math.PI * 2);
+    rg.fillStyle = '#f2c44b'; rg.fill();
+    rg.strokeStyle = '#fff'; rg.lineWidth = 2; rg.stroke();
+  }
+}
+
+// ── Vòng lặp 60 FPS chính ──
+let prevNow = performance.now();
+let rafId = 0;
+const entryWalk = ctrl.sampleWalk(ctrl.introDuration);
+const isPortrait = () => innerHeight > innerWidth;
+
+function animate(now) {
+  rafId = requestAnimationFrame(animate);
+  const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) / 1000));
+  prevNow = now;
+
+  let targetRise = 1, targetDoor = 1;
+  let camPos, camLook, camFov = isPortrait() ? 70 : 58;
+  let radarPx = ctrl.CX, radarPy = ctrl.CY, radarYaw = 0, isDoll = false;
+
+  if (mode === 'dollhouse') {
+    isDoll = true;
+    targetRise = 0;
+    targetDoor = 0;
+    if (pointers.size === 0) doll.targetAng += dt * 0.14; // Xoay nhẹ đều tay khi thả chuột
+    const k = 1 - Math.exp(-dt * 9);
+    doll.ang = lerp(doll.ang, doll.targetAng, k);
+    doll.elev = lerp(doll.elev, doll.targetElev, k);
+    doll.dist = lerp(doll.dist, doll.targetDist, k);
+    const ch = Math.cos(doll.elev);
+    camPos = new THREE.Vector3(
+      Math.cos(doll.ang) * doll.dist * ch,
+      Math.sin(doll.elev) * doll.dist,
+      Math.sin(doll.ang) * doll.dist * ch
+    );
+    camLook = new THREE.Vector3(0, 0.35, 0);
+    camFov = 42;
+    currentRoomName = 'Mô hình 3D cắt mái · TDCB38';
+  } else if (mode === 'free') {
+    targetRise = 1;
+    const has = (...ks) => ks.some(k => keys.has(k)) ? 1 : 0;
+    freePose.yaw -= (has('arrowright') - has('arrowleft')) * 1.55 * dt;
+    const pushStep = walkPush * Math.min(1, dt * 8);
+    walkPush -= pushStep;
+    const fwd = walkFwd || (has('w', 'arrowup') - has('s', 'arrowdown'));
+    const right = has('d') - has('a');
+    ctrl.moveFree(freePose, fwd * 1.05 * dt + pushStep, right * 0.85 * dt);
+    targetDoor = ctrl.isNearFrontDoor(freePose.x, freePose.z) ? 1 : 0;
+    const cosP = Math.cos(freePose.pitch);
+    camPos = new THREE.Vector3(freePose.x, freePose.y, freePose.z);
+    camLook = new THREE.Vector3(
+      freePose.x + Math.cos(freePose.yaw) * cosP * 3.0,
+      freePose.y + Math.sin(freePose.pitch) * 3.0,
+      freePose.z + Math.sin(freePose.yaw) * cosP * 3.0
+    );
+    [radarPx, radarPy] = ctrl.toPx(freePose.x, freePose.z);
+    radarYaw = freePose.yaw;
+    currentRoomName = 'Tự do tham quan 360°';
+  } else {
+    // Chế độ Tự động: Cinema Steadicam Gimbal v2!
+    if (playing && !scrubbing) {
+      tourTime = Math.min(ctrl.walkEnd, tourTime + dt);
+      if (tourTime >= ctrl.walkEnd - 0.01) { playing = false; updatePlayBtn(); }
+      if (pointers.size === 0) {
+        const back = Math.pow(0.22, dt);
+        extraYaw *= back; extraPitch *= back;
+      }
+    }
+    if (tourTime < ctrl.introDuration) {
+      const u = tourTime / ctrl.introDuration;
+      const d0 = fitDollDist();
+      const ang = lerp(-0.56, 0.12, u);
+      const orbPos = new THREE.Vector3(Math.cos(ang) * d0 * 0.78, d0 * 0.68, Math.sin(ang) * d0 * 0.72);
+      const orbLook = new THREE.Vector3(0, 0.35, 0);
+      const sw = smooth(seg(u, 0.42, 1.0));
+      const eLook = new THREE.Vector3(
+        entryWalk.x + Math.cos(entryWalk.yaw) * Math.cos(entryWalk.pitch) * 3.0,
+        entryWalk.y + Math.sin(entryWalk.pitch) * 3.0,
+        entryWalk.z + Math.sin(entryWalk.yaw) * Math.cos(entryWalk.pitch) * 3.0
+      );
+      camPos = orbPos.lerp(new THREE.Vector3(entryWalk.x, entryWalk.y, entryWalk.z), sw);
+      camLook = orbLook.lerp(eLook, sw);
+      camFov = lerp(42, isPortrait() ? 70 : 58, sw);
+      targetRise = smooth(seg(u, 0.38, 0.96));
+      targetDoor = smooth(seg(u, 0.50, 1.0));
+      isDoll = sw < 0.72;
+      [radarPx, radarPy] = ctrl.toPx(camPos.x, camPos.z);
+      radarYaw = entryWalk.yaw;
+      currentRoomName = sw < 0.65 ? 'Tổng quan 3D cắt mái · Mở cửa vào nhà' : entryWalk.name;
+    } else {
+      const p = ctrl.sampleWalk(tourTime);
+      const yaw = p.yaw + extraYaw;
+      const pitch = clamp(p.pitch + extraPitch, -0.95, 0.95);
+      const cosP = Math.cos(pitch);
+      camPos = new THREE.Vector3(p.x, p.y, p.z);
+      camLook = new THREE.Vector3(
+        p.x + Math.cos(yaw) * cosP * 3.0,
+        p.y + Math.sin(pitch) * 3.0,
+        p.z + Math.sin(yaw) * cosP * 3.0
+      );
+      targetRise = 1;
+      targetDoor = Math.max(p.door, tourTime < ctrl.introDuration + 4.5 ? 1 : 0);
+      [radarPx, radarPy] = ctrl.toPx(p.x, p.z);
+      radarYaw = yaw;
+      currentRoomName = p.name;
+    }
+
+    // Cập nhật thanh tiến độ & chip phòng đang sáng
+    $('scrub-fill').style.width = `${(100 * clamp(tourTime / Math.max(0.1, ctrl.walkEnd), 0, 1)).toFixed(2)}%`;
+    const activeIdx = ctrl.stops.findLastIndex(s => s.time <= tourTime + 0.15);
+    chipEls.forEach((el, i) => el.setAttribute('aria-pressed', String(i === activeIdx)));
+  }
+
+  // Làm mượt chuyển đổi lát cắt BIM & mở cửa
+  const envRate = 1 - Math.exp(-dt * 5.8);
+  curRise = mode === 'auto' ? targetRise : lerp(curRise, targetRise, envRate);
+  curDoor = mode === 'auto' ? targetDoor : lerp(curDoor, targetDoor, envRate);
+  if (ctrl.applyEnvironment(curRise, curDoor)) {
+    renderer.shadowMap.needsUpdate = true;
+  }
+
+  camera.position.copy(camPos);
+  if (Math.abs(camera.fov - camFov) > 0.05) {
+    camera.fov = camFov;
+    camera.updateProjectionMatrix();
+  }
+  camera.lookAt(camLook);
+  renderer.render(scene, camera);
+
+  if ($('room-now').textContent !== currentRoomName) $('room-now').textContent = currentRoomName;
+  drawRadar(radarPx, radarPy, radarYaw, isDoll);
+}
+rafId = requestAnimationFrame(animate);
+
+// Dọn sạch VRAM tức thì khi đóng trang / đóng modal (chống tràn bộ nhớ trên iOS Safari!)
+addEventListener('pagehide', () => {
+  cancelAnimationFrame(rafId);
+  renderer.dispose();
+  const gl = renderer.getContext();
+  gl?.getExtension('WEBGL_lose_context')?.loseContext();
+});
+</script>
+</body>
+</html>
