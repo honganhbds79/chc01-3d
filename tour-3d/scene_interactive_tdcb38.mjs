@@ -468,6 +468,10 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
   // Khuôn gỗ & lanh-tô cho các cửa thông phòng (để thông thoáng không chắn ống kính WC/PN!)
   for (let i = 1; i < spec.mota.doors.length; i++) {
     const dr = spec.mota.doors[i];
+    if (dr.jambs) {
+      addDoorFrame(...dr.jambs[0], ...dr.jambs[1], 2.22, 12);
+      continue;
+    }
     // Tìm hai đầu khe hở tường sát bản lề cửa
     const isVertWall = (dr.points === 'E' || dr.points === 'W');
     // Kiểm tra xem lỗ mở đi lên hay xuống (hoặc trái/phải) bằng cách dò đoạn tường sát (dr.x, dr.y)

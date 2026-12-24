@@ -243,7 +243,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { buildInteractiveTDCB38Scene } from './scene_interactive_tdcb38.mjs';
+import { buildInteractiveTDCB38Scene } from './scene_interactive_tdcb38.mjs?v=wc2';
 
 const qs = new URLSearchParams(location.search);
 const unitCode = (qs.get('unit') || 'CH:05').toUpperCase();
@@ -311,7 +311,7 @@ const camera = new THREE.PerspectiveCamera(62, innerWidth / Math.max(1, innerHei
 $('load-title').textContent = `Đang mở căn hộ ${unitCode} · ${floorLabel}`;
 const unitsIdx = await fetch('./data/units.json').then(r => r.json());
 const meta = unitsIdx[unitCode] || unitsIdx['CH:05'] || Object.values(unitsIdx)[0];
-const spec = await fetch(`./data/${meta.arch}.json`).then(r => r.json());
+const spec = await fetch(`./data/${meta.arch}.json?v=wc2`).then(r => r.json());
 
 $('ui-title').textContent = `Căn hộ ${meta.code} · ${floorLabel}`;
 $('ui-specs').innerHTML = [
@@ -331,10 +331,18 @@ renderer.shadowMap.needsUpdate = true;
 $('loader').classList.add('off');
 
 // Dựng danh sách nút chọn nhanh từng phòng
+function roomTitle(name) {
+  if (spec.mota.beds.length !== 2) return name;
+  const master = ['M01','M02'].includes(meta.base) ? 1 : 2;
+  if (name === 'Phòng ngủ ' + master) return name + ' · có WC riêng';
+  if (name === 'Vệ sinh ' + master) return 'WC' + master + ' · trong phòng ngủ ' + master;
+  if (name === 'Vệ sinh ' + (3 - master)) return 'WC' + (3 - master) + ' · dùng chung';
+  return name;
+}
 const roomChipsEl = $('room-chips');
 const chipEls = ctrl.stops.map((st, idx) => {
   const b = document.createElement('button');
-  b.type = 'button'; b.className = 'chip'; b.textContent = st.name;
+  b.type = 'button'; b.className = 'chip'; b.textContent = roomTitle(st.name);
   b.dataset.idx = String(idx);
   b.onclick = () => jumpToStop(idx);
   roomChipsEl.appendChild(b);
@@ -563,14 +571,23 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
   rg.textAlign = 'left';
 
   for (const rm of spec.radarRooms) {
-    const inside = !isDoll && camPx >= rm.x0 && camPx <= rm.x1 && camPy >= rm.y0 && camPy <= rm.y1;
-    const rx = mx(rm.x0), ry = my(rm.y0), rw = (rm.x1 - rm.x0) * sc, rh = (rm.y1 - rm.y0) * sc;
+    const ring = rm.pts || [[rm.x0, rm.y0],[rm.x1, rm.y0],[rm.x1, rm.y1],[rm.x0, rm.y1]];
+    let occupied = false;
+    rg.beginPath();
+    for (let i=0, j=ring.length-1; i<ring.length; j=i++) {
+      const [x,y] = ring[i], [u,v] = ring[j];
+      if (i) rg.lineTo(mx(x),my(y));
+      else rg.moveTo(mx(x),my(y));
+      if ((y>camPy)!==(v>camPy) && camPx < (u-x)*(camPy-y)/(v-y)+x) occupied = !occupied;
+    }
+    rg.closePath();
+    const inside = !isDoll && occupied;
     rg.fillStyle = inside ? 'rgba(36, 229, 200, 0.28)' : 'rgba(255, 255, 255, 0.04)';
-    rg.fillRect(rx, ry, rw, rh);
+    rg.fill();
     rg.font = '700 11px "Be Vietnam Pro", sans-serif';
     rg.fillStyle = inside ? '#24e5c8' : 'rgba(220,238,240,0.48)';
     rg.textAlign = 'center'; rg.textBaseline = 'middle';
-    rg.fillText(rm.label, rx + rw * 0.5, ry + rh * 0.5);
+    rg.fillText(rm.label, mx(rm.cx ?? (rm.x0+rm.x1)/2), my(rm.cy ?? (rm.y0+rm.y1)/2));
   }
   rg.textAlign = 'left';
 
@@ -701,7 +718,7 @@ function animate(now) {
       targetDoor = Math.max(p.door, tourTime < ctrl.introDuration + 4.5 ? 1 : 0);
       [radarPx, radarPy] = ctrl.toPx(p.x, p.z);
       radarYaw = yaw;
-      currentRoomName = p.name;
+      currentRoomName = roomTitle(p.name);
     }
 
     // Cập nhật thanh tiến độ & chip phòng đang sáng
