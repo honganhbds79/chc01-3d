@@ -193,7 +193,8 @@
 <div id="loader">
   <div class="spin"></div>
   <b id="load-title">Đang mở căn hộ 3D…</b>
-  <span id="load-sub">Khởi tạo nội thất Modern Luxury TDCB38 · 60 FPS</span>
+  <span id="load-sub">Đang chuẩn bị nội thất và ánh sáng…</span>
+  <button id="cancel-load" class="btn-exit" type="button">Quay lại mặt bằng</button>
 </div>
 
 <div class="top-bar">
@@ -280,13 +281,48 @@ function exitTour() {
   }
 }
 $('btn-exit').onclick = exitTour;
+$('cancel-load').onclick = exitTour;
 addEventListener('keydown', e => { if (e.key === 'Escape') exitTour(); });
 
 // Khởi tạo WebGL2 60 FPS siêu mượt (Shadow Map tĩnh hóa + RoomEnvironment IBL + ACES Filmic!)
+// A stable, bounded backing buffer. Keep render targets fixed during a gesture
+// unless multiple frames miss budget. A tap alone never changes resolution.
+function createResolution(touch) {
+  const limited = navigator.deviceMemory && navigator.deviceMemory <= 4;
+  let previous = 0, until = 0, cost = 1, busy = 0, fast = 0, penalty = 0, lastChange = 0;
+  return function(width, height, moving, now) {
+    const w = Math.max(1,width), h = Math.max(1,height), area=w*h;
+    const mobile = touch || w < 716, compact=mobile && Math.min(w,h)<600;
+    const cap = (limited ? 2.25 : compact ? 2.85 : mobile ? 4.0 : 8.2)*1e6;
+    const maxRatio=Math.min(Math.sqrt(cap/area),4096/Math.max(w,h),
+      Math.max(1.5,Math.min(devicePixelRatio||1,compact?2.65:2)));
+    if(moving) {
+      const elapsed=now-previous;
+      if(previous && elapsed>0 && elapsed<145) {
+        cost = .80*cost + .20*Math.min(elapsed/16.67,3.5);
+        busy = cost>1.34 ? busy+1 : 0;
+        fast = cost<1.08 ? fast+1 : 0;
+        if(busy>=6 && penalty<3 && now-lastChange>380) {
+          penalty++;busy=fast=0;lastChange=now;
+        } else if(fast>78 && penalty>0 && now-lastChange>1400) {
+          penalty--;busy=fast=0;lastChange=now;
+        }
+      } else {cost=1;busy=fast=0;}
+      previous=now;until=now+210;
+    } else previous=0;
+    if(now>=until) return maxRatio;
+    const budget=(limited?1.15:compact?1.5:mobile?2.05:4.6)*1e6;
+    const base=Math.min(maxRatio,Math.sqrt(budget/area),compact?2:mobile?1.55:1.65);
+    return Math.min(maxRatio, Math.max(Math.min(1,base),base*[1,.82,.68,.55][penalty]));
+  };
+}
+
+
+const tourScale=createResolution(isMobile||isTouch);
 const renderer = new THREE.WebGLRenderer({
   canvas, antialias: true, powerPreference: 'high-performance', alpha: false,
 });
-renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+renderer.setPixelRatio(tourScale(innerWidth,innerHeight,true,performance.now()));
 renderer.setSize(innerWidth, innerHeight, false);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -328,7 +364,7 @@ await ctrl.readyPromise;
 
 // Nướng bóng đổ lần đầu & gỡ màn chờ!
 renderer.shadowMap.needsUpdate = true;
-$('loader').classList.add('off');
+let firstFrame=true;
 
 // Dựng danh sách nút chọn nhanh từng phòng
 function roomTitle(name) {
@@ -363,9 +399,9 @@ let extraYaw = 0, extraPitch = 0;
 // Dollhouse orbit state (tự căn vừa khít 4 cạnh trên cả màn hình dọc iPhone & màn ngang Desktop!)
 const fitDollDist = () => {
   const asp = innerWidth / Math.max(1, innerHeight);
-  return asp < 1
-    ? Math.max(17.5, ctrl.diag * Math.min(2.65, 1.18 / Math.max(0.42, asp)))
-    : Math.max(12.2, ctrl.diag * 1.16);
+  // Half the diagonal fits inside the narrower 42° field of view, including wall caps.
+  const span = Math.hypot(ctrl.diag,2.8);
+  return span * Math.max(1.68,1.54/Math.max(.32,asp));
 };
 const baseDist = fitDollDist();
 const doll = { ang: -0.52, elev: 0.84, dist: baseDist, targetAng: -0.52, targetElev: 0.84, targetDist: baseDist };
@@ -490,7 +526,7 @@ canvas.addEventListener('pointermove', e => {
   if (pointers.size === 2 && mode === 'dollhouse') {
     const [a, b] = [...pointers.values()];
     const d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (lastPinch > 0) doll.targetDist = clamp(doll.targetDist * (lastPinch / Math.max(10, d)), 6.5, ctrl.diag * 2.5);
+    if (lastPinch > 0) doll.targetDist = clamp(doll.targetDist * (lastPinch / Math.max(10, d)), 6.5, fitDollDist() * 1.42);
     lastPinch = d;
     return;
   }
@@ -517,7 +553,7 @@ canvas.addEventListener('pointercancel', endPtr);
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   if (mode === 'dollhouse') {
-    doll.targetDist = clamp(doll.targetDist * Math.exp(e.deltaY * 0.0011), 6.5, ctrl.diag * 2.5);
+    doll.targetDist = clamp(doll.targetDist * Math.exp(e.deltaY * 0.0011), 6.5, fitDollDist() * 1.42);
   } else {
     if (mode === 'auto') setMode('free');
     walkPush = clamp(walkPush - e.deltaY * 0.0026, -1.8, 1.8);
@@ -537,7 +573,8 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
 
 addEventListener('resize', () => {
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  if(mode==='dollhouse')doll.targetDist=fitDollDist();
+  renderer.setPixelRatio(tourScale(innerWidth,innerHeight,true,performance.now()));
   renderer.setSize(innerWidth, innerHeight, false);
   camera.aspect = innerWidth / Math.max(1, innerHeight);
   camera.updateProjectionMatrix();
@@ -741,7 +778,15 @@ function animate(now) {
     camera.updateProjectionMatrix();
   }
   camera.lookAt(camLook);
+  const activeMotion=mode==="dollhouse" || (mode==="auto" && playing) || pointers.size>0 || keys.size>0 || Math.abs(walkPush)>.001 || walkFwd!==0;
+  const scale=tourScale(innerWidth,innerHeight,activeMotion,now);
+  if(Math.abs(scale-renderer.getPixelRatio())>.001)renderer.setPixelRatio(scale);
   renderer.render(scene, camera);
+  if(firstFrame){
+    firstFrame=false;
+    $('loader').classList.add('off');
+    prevNow=performance.now();
+  }
 
   if ($('room-now').textContent !== currentRoomName) $('room-now').textContent = currentRoomName;
   drawRadar(radarPx, radarPy, radarYaw, isDoll);
