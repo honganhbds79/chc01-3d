@@ -1886,9 +1886,9 @@ out vec4 result;
 uniform vec3 eye,sunDir,sunColor,skyColor;
 uniform float night,creamy;
 float hash21(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+45.3);return fract(p.x*p.y);}
-// Derivative-antialiased box mask: completely eliminates window shimmer/moiré when orbiting!
+// Derivative-antialiased box mask with Nyquist-safe width: completely eliminates window/roof shimmer & jaggies!
 float aaBand(float x,float lo,float hi,float fw){
-  float w=max(fw,.008);
+  float w=max(fw*1.25,.018);
   return smoothstep(lo-w,lo+w,x)*(1.-smoothstep(hi-w,hi+w,x));
 }
 void main(){
@@ -1899,127 +1899,130 @@ void main(){
   float hemi=.5+.5*N.y;
   float ndv=max(dot(N,V),0.);
   float fres=pow(1.-ndv,3.);
-  // Subtle realistic vertical AO gradient + crisp stucco/limestone micro-texture
-  float ao=.66+.34*smoothstep(0.,9.0,vPos.y);
-  float micro=(hash21(floor(vUv*3.6))-.5)*.038+(hash21(floor(vUv*1.4))-.5)*.024;
+  // Smooth vertical AO gradient + refined micro-stucco grain (never noisy!)
+  float ao=.72+.28*smoothstep(0.,8.5,vPos.y);
+  float microFade=1.-smoothstep(60.,260.,distance(eye,vPos));
+  float micro=((hash21(floor(vUv*3.6))-.5)*.024+(hash21(floor(vUv*1.4))-.5)*.016)*microFade;
   float grain=micro;
-  vec3 base=vec3(.92,.92,.91);
+  vec3 base=vec3(.86,.86,.85);
   vec3 emit=vec3(0.);
   float gloss=0.;
 
   if(kind<.5){
-    // Real Thanh Ha apartment towers: sculptural crisp white-ivory architectural concrete + deep reflective sky glass
+    // Real Thanh Ha apartment towers (HH01/HH02/HH03): physical pearl-ivory albedo (NEVER blown-out flat white!) + smooth sky glass
     float u=vUv.x,y=vUv.y;
-    vec3 wallCol=mix(vec3(.97,.975,.985),vec3(.985,.965,.925),fract(seed*3.7))+grain;
+    vec3 wallCol=mix(vec3(.86,.865,.875),vec3(.88,.855,.815),fract(seed*3.7))+grain;
     vec3 R=reflect(-V,N);
-    vec3 skyRef=mix(vec3(.68,.84,.96),vec3(.24,.54,.86),clamp(R.y+.20,0.,1.));
+    vec3 skyRef=mix(vec3(.68,.84,.96),vec3(.28,.56,.84),clamp(R.y+.20,0.,1.));
     float cloudRef=smoothstep(.45,.82,hash21(floor(R.xz*4.5+vec2(2.3,1.7))));
-    skyRef=mix(skyRef,vec3(.96,.98,1.),cloudRef*.18*(1.-night));
-    if(N.y>.92){base=vec3(.65,.64,.62)+grain+.018*sin(vPos.x*1.4);}
+    skyRef=mix(skyRef,vec3(.94,.97,1.),cloudRef*.16*(1.-night));
+    if(N.y>.92){base=vec3(.63,.63,.62)+grain;}
     else if(y<4.4){
       float b=u/4.4,fb=fract(b),fwb=fwidth(b);
-      float isGlass=aaBand(fb,.13,.87,fwb)*aaBand(y/4.4,.09,.87,fwidth(y/4.4));
-      vec3 podStone=vec3(.86,.80,.70)+grain;
-      vec3 podGlass=mix(vec3(.11,.20,.28),skyRef,.42+.40*fres);
+      float fadeP=1.-smoothstep(.18,.48,fwb);
+      float isGlass=aaBand(fb,.14,.86,fwb)*aaBand(y/4.4,.10,.86,fwidth(y/4.4))*fadeP;
+      vec3 podStone=vec3(.81,.76,.68)+grain;
+      vec3 podGlass=mix(vec3(.16,.25,.34),skyRef,.42+.36*fres);
       base=mix(podStone,podGlass,isGlass);
       emit=vec3(1.,.80,.46)*isGlass*(.10+.86*night);
-      gloss=isGlass*.74;
+      gloss=isGlass*.68;
     }else if(y>hTot-1.25){
-      base=vec3(.98,.985,.99);
+      base=vec3(.88,.885,.89);
     }else{
       float yf=(y-4.4)/3.25,fl=floor(yf),fy=fract(yf),fwy=fwidth(yf);
       float xf=u/3.5,bx=floor(xf),fx=fract(xf),fwx=fwidth(xf);
-      float detailFade=1.-smoothstep(.35,.78,max(fwx,fwy));
-      float win=aaBand(fx,.12,.88,fwx)*aaBand(fy,.13,.84,fwy)*detailFade;
-      float frame=aaBand(fx,.11,.89,fwx)*aaBand(fy,.12,.85,fwy)*detailFade*(1.-win);
-      float slab=1.-smoothstep(0.,.17+fwy,fy);
+      // Smooth Nyquist-safe fade: preserves architectural floor bands at 700-900m without checkerboard aliasing!
+      float detailFade=1.-smoothstep(.26,.64,max(fwx,fwy));
+      float win=aaBand(fx,.14,.86,fwx)*aaBand(fy,.15,.82,fwy)*detailFade;
+      float frame=aaBand(fx,.12,.88,fwx)*aaBand(fy,.13,.84,fwy)*detailFade*(1.-win);
+      float slab=1.-smoothstep(0.,.18+fwy*1.2,fy);
       float wRand=hash21(vec2(bx+seed*31.,fl+seed*17.));
-      float curtain=smoothstep(.48,.84,fract(wRand*5.7))*aaBand(fx,.15,.44,fwx);
-      vec3 glassCol=mix(vec3(.09,.17,.25),vec3(.24,.39,.52),.22+.52*wRand);
-      glassCol=mix(glassCol,vec3(.82,.79,.72),curtain*.40*(1.-night));
-      glassCol=mix(glassCol,skyRef,.34+.42*fres);
-      // Dark anodized window mullions + deep top loggia ceiling overhang shadow for 3D sculptural relief!
-      glassCol=mix(glassCol,vec3(.12,.16,.20),aaBand(fx,.478,.522,fwx)*.85);
-      wallCol*=1.-.22*aaBand(fy,.78,1.,fwy);
-      glassCol*=1.-.34*smoothstep(.64,.84,fy);
+      float curtain=smoothstep(.48,.84,fract(wRand*5.7))*aaBand(fx,.16,.44,fwx);
+      vec3 glassCol=mix(vec3(.15,.25,.35),vec3(.30,.46,.59),.25+.48*wRand);
+      glassCol=mix(glassCol,vec3(.80,.78,.72),curtain*.36*(1.-night));
+      glassCol=mix(glassCol,skyRef,.36+.38*fres);
+      // Smooth mullions & recessed loggia overhang shadow
+      glassCol=mix(glassCol,vec3(.18,.23,.28),aaBand(fx,.47,.53,fwx)*.65*detailFade);
+      wallCol*=1.-.16*aaBand(fy,.78,1.,fwy)*detailFade;
+      glassCol*=1.-.28*smoothstep(.64,.84,fy);
       float plantMask=step(.72,fract(wRand*13.7))*aaBand(fx,.20,.80,fwx)*aaBand(fy,.14,.30,fwy)*detailFade;
-      glassCol=mix(glassCol,vec3(.22,.45,.20),plantMask*.82);
-      glassCol=mix(glassCol,wallCol*.92,smoothstep(.38,.20,fy)*.38);
-      vec3 farTone=mix(wallCol,vec3(.70,.77,.84),.26);
-      vec3 nearCol=mix(wallCol*(1.-slab*.12),vec3(.15,.20,.24),frame*.75);
+      glassCol=mix(glassCol,vec3(.24,.45,.22),plantMask*.78);
+      glassCol=mix(glassCol,wallCol*.92,smoothstep(.38,.20,fy)*.34);
+      float farBand=.5+.5*cos(fy*6.28318);
+      vec3 farTone=mix(wallCol,vec3(.50,.61,.72),.24+.14*farBand*(1.-smoothstep(.35,.90,fwy)));
+      vec3 nearCol=mix(wallCol*(1.-slab*.10),vec3(.22,.27,.32),frame*.60);
       nearCol=mix(nearCol,glassCol,win);
       base=mix(farTone,nearCol,detailFade);
-      gloss=win*.82;
+      gloss=win*.72;
       float litWin=step(.58,wRand)*win*night;
       emit=mix(vec3(1.,.83,.50),vec3(.96,.92,.78),fract(wRand*7.1))*litWin*.92;
     }
   }else if(kind<1.5){
-    // Neoclassical Thanh Ha Shophouses / Lien Ke: warm sunny champagne-ivory limestone stucco + crisp relief pilasters + glossy French glass
+    // Neoclassical Thanh Ha Shophouses / Lien Ke: warm champagne-ivory limestone stucco + smooth antialiased windows
     float u=vUv.x,y=vUv.y;
-    vec3 creamWall=mix(vec3(1.00,.955,.835),vec3(.965,.915,.790),fract(seed*5.3))+grain;
+    vec3 creamWall=mix(vec3(.90,.86,.76),vec3(.86,.82,.72),fract(seed*5.3))+grain;
     vec3 R=reflect(-V,N);
-    vec3 skyRef=mix(vec3(.68,.84,.96),vec3(.26,.54,.84),clamp(R.y+.20,0.,1.));
+    vec3 skyRef=mix(vec3(.68,.84,.96),vec3(.28,.56,.84),clamp(R.y+.20,0.,1.));
     float uf=u/5.2,fwu=fwidth(uf);
-    float unitPilaster=aaBand(fract(uf),.0,.11,fwu)*(1.-smoothstep(.35,.78,fwu));
+    float unitPilaster=aaBand(fract(uf),.0,.12,fwu)*(1.-smoothstep(.18,.48,fwu));
     if(y<3.6){
       float b=u/2.6,fb=fract(b),fwb=fwidth(b);
-      float fade=1.-smoothstep(.35,.78,fwb);
-      float shop=aaBand(fb,.14,.86,fwb)*aaBand(y/3.6,.08,.86,fwidth(y/3.6))*fade;
-      vec3 shopGlass=mix(vec3(.10,.17,.23),skyRef,.34+.38*fres);
-      base=mix(creamWall*.93,shopGlass,shop);
+      float fade=1.-smoothstep(.18,.48,fwb);
+      float shop=aaBand(fb,.15,.85,fwb)*aaBand(y/3.6,.10,.85,fwidth(y/3.6))*fade;
+      vec3 shopGlass=mix(vec3(.14,.22,.30),skyRef,.34+.36*fres);
+      base=mix(creamWall*.94,shopGlass,shop);
       emit=vec3(1.,.81,.48)*shop*(.10+.80*night);
-      gloss=shop*.68;
+      gloss=shop*.62;
     }else{
       float yf=(y-3.6)/3.3,fl=floor(yf),fy=fract(yf),fwy=fwidth(yf);
       float xf=u/2.6,bx=floor(xf),fx=fract(xf),fwx=fwidth(xf);
-      float detailFade=1.-smoothstep(.36,.78,max(fwx,fwy));
-      float win=aaBand(fx,.17,.83,fwx)*aaBand(fy,.14,.81,fwy)*detailFade;
-      float cornice=1.-smoothstep(0.,.15+fwy,fy);
+      float detailFade=1.-smoothstep(.24,.60,max(fwx,fwy));
+      float win=aaBand(fx,.18,.82,fwx)*aaBand(fy,.15,.80,fwy)*detailFade;
+      float cornice=1.-smoothstep(0.,.16+fwy*1.2,fy);
       float wRand=hash21(vec2(bx+seed*19.,fl+seed*23.));
-      vec3 gCol=mix(vec3(.09,.15,.22),vec3(.24,.36,.46),.22+.48*wRand);
-      gCol=mix(gCol,skyRef,.30+.38*fres);
-      gCol*=1.-.28*smoothstep(.64,.82,fy);
-      gCol=mix(gCol,creamWall*.96,aaBand(fx,.478,.522,fwx)*.82);
+      vec3 gCol=mix(vec3(.14,.21,.29),vec3(.28,.41,.52),.22+.46*wRand);
+      gCol=mix(gCol,skyRef,.30+.36*fres);
+      gCol*=1.-.22*smoothstep(.64,.82,fy);
+      gCol=mix(gCol,creamWall*.95,aaBand(fx,.47,.53,fwx)*.68*detailFade);
       float palette=hash21(vec2(floor(uf),seed));
-      creamWall*=.93+.08*palette;
-      creamWall*=1.-.14*aaBand(fy,.84,1.,fwy);
-      vec3 nearCol=mix(creamWall*(1.+unitPilaster*.08+cornice*.08),gCol,win);
-      vec3 farTone=mix(creamWall,vec3(.80,.77,.71),.18);
+      creamWall*=.94+.07*palette;
+      creamWall*=1.-.10*aaBand(fy,.84,1.,fwy)*detailFade;
+      vec3 nearCol=mix(creamWall*(1.+unitPilaster*.06+cornice*.06),gCol,win);
+      vec3 farTone=mix(creamWall,vec3(.52,.56,.60),.28);
       base=mix(farTone,nearCol,detailFade);
-      gloss=win*.64;
+      gloss=win*.56;
       emit=vec3(1.,.82,.48)*step(.62,wRand)*win*night*.84;
     }
   }else if(kind<2.5){
-    // Modern 4-story Hanoi Middle School facade: bright sunlit ivory walls, crisp 4-floor horizontal corridor bands & wide classroom windows
+    // Modern 4-story Hanoi Middle School facade: smooth bright ivory walls & wide classroom windows
     float yf=vUv.y/3.6,fy=fract(yf),fwy=fwidth(yf);
     float xf=vUv.x/4.2,fx=fract(xf),fwx=fwidth(xf);
-    float fade=1.-smoothstep(.28,.65,max(fwx,fwy));
-    float slab=1.-smoothstep(0.,.18+fwy,fy);
-    float win=aaBand(fx,.12,.88,fwx)*aaBand(fy,.30,.82,fwy)*step(.9,vUv.y)*fade;
-    vec3 wallCol=vec3(.98,.96,.90)+grain;
-    vec3 railCol=vec3(.95,.94,.91);
-    vec3 glassCol=mix(vec3(.20,.34,.46),vec3(.38,.58,.72),.35+.35*fres);
-    vec3 nearCol=mix(mix(wallCol,railCol,slab*.7),glassCol,win);
-    base=mix(mix(wallCol,vec3(.76,.80,.84),.22),nearCol,fade);
-    gloss=win*.50;
+    float fade=1.-smoothstep(.18,.46,max(fwx,fwy));
+    float slab=1.-smoothstep(0.,.18+fwy*1.2,fy);
+    float win=aaBand(fx,.13,.87,fwx)*aaBand(fy,.30,.82,fwy)*step(.9,vUv.y)*fade;
+    vec3 wallCol=vec3(.90,.88,.83)+grain;
+    vec3 railCol=vec3(.88,.87,.84);
+    vec3 glassCol=mix(vec3(.22,.36,.48),vec3(.38,.58,.72),.35+.35*fres);
+    vec3 nearCol=mix(mix(wallCol,railCol,slab*.65),glassCol,win);
+    base=mix(mix(wallCol,vec3(.70,.75,.80),.22),nearCol,fade);
+    gloss=win*.48;
     emit=vec3(1.,.90,.66)*win*night*.48;
   }else if(kind<3.5){
-    // Authentic Thanh Ha charcoal-slate Mansard roof with world-space plumb neoclassical dormer windows (zero trapezoid UV skew!)
+    // Smooth architectural charcoal-slate Mansard roof with Nyquist-safe antialiased dormer windows (ZERO sparkling moire!)
     vec2 along=normalize(vec2(-N.z,N.x)+vec2(1e-5,0.));
     float uW=dot(vPos.xz,along);
     float fromTop=max(0.,hTot-vPos.y);
-    float rib=.96+.05*sin(uW*3.2)*(1.-smoothstep(.25,1.1,fwidth(uW)));
+    float rib=.97+.035*sin(uW*3.2)*(1.-smoothstep(.16,.55,fwidth(uW)));
     float patina=fract(seed*17.53);
-    base=mix(vec3(.25,.28,.31),vec3(.34,.37,.41),patina)*rib;
-    // Plumb rectangular cream dormer windows & dark recessed glass along the sloped Mansard face
+    base=mix(vec3(.26,.29,.32),vec3(.34,.37,.40),patina)*rib;
     float dx=fract(uW/4.4),fwx=fwidth(uW/4.4),fwy=fwidth(fromTop);
-    float dFade=1.-smoothstep(.24,.68,max(fwx,fwy))*step(.15,length(N.xz));
+    float dFade=1.-smoothstep(.14,.42,max(fwx,fwy))*step(.15,length(N.xz));
     float dFrame=aaBand(dx,.36,.64,fwx)*aaBand(fromTop,.48,1.72,fwy)*dFade;
     float dGlass=aaBand(dx,.42,.58,fwx)*aaBand(fromTop,.66,1.52,fwy)*dFade;
-    float crownTrim=1.-smoothstep(.08,.24+fwy,fromTop);
-    base=mix(base,vec3(.96,.92,.82),clamp(dFrame*.82+crownTrim*.42,0.,1.));
-    base=mix(base,vec3(.16,.20,.25),dGlass*.86);
-    gloss=.16;
+    float crownTrim=1.-smoothstep(.08,.28+fwy*1.3,fromTop);
+    base=mix(base,vec3(.86,.83,.75),clamp(dFrame*.72+crownTrim*.30*dFade,0.,1.));
+    base=mix(base,vec3(.17,.21,.26),dGlass*.82);
+    gloss=.14;
   }else if(kind<4.5){
     // Vibrant sunlit natural terracotta tile roof (strictly on schools!)
     float rib=.94+.09*sin(vUv.x*4.2)*(1.-smoothstep(.3,1.2,fwidth(vUv.x)));
@@ -2067,13 +2070,13 @@ void main(){
     gloss=.28;
   }
 
-  // High-contrast V-Ray / Unreal 5 architectural daylight: crisp warm golden sunlit planes vs clean luminous sky-lit shadows!
+  // Balanced V-Ray architectural daylight: luminous creamy sunlit planes (NEVER clipped white!) vs clean sky-lit shadows!
   float sunset=step(1.32,sunColor.r);
   float envMix=smoothstep(650.,1650.,length(eye))*(1.-night)*(1.-creamy)*(1.-sunset);
-  vec3 coolSky=mix(skyColor*vec3(.94,.98,1.05),vec3(.56,.58,.74),sunset);
-  vec3 warmBounce=vec3(.92,.85,.73)*(1.-hemi)*.24*(1.-night)*(1.-sunset);
-  vec3 diffuse=coolSky*(.48+.22*hemi)+warmBounce+sunColor*.90*direct;
-  vec3 hdri=vec3(1.03,1.01,.97)*vSkyLight*(.58+.08*hemi)+sunColor*direct*.64;
+  vec3 coolSky=mix(skyColor*vec3(.95,.99,1.04),vec3(.56,.58,.74),sunset);
+  vec3 warmBounce=vec3(.92,.86,.75)*(1.-hemi)*.22*(1.-night)*(1.-sunset);
+  vec3 diffuse=coolSky*(.46+.20*hemi)+warmBounce+sunColor*.76*direct;
+  vec3 hdri=vec3(1.01,1.00,.97)*vSkyLight*(.56+.08*hemi)+sunColor*direct*.56;
   vec3 litCol=base*mix(diffuse,hdri,envMix*.40)*ao;
   vec3 H=normalize(sunDir+V);
   litCol+=sunColor*(pow(max(dot(N,H),0.),96.)*.68+pow(max(dot(N,H),0.),18.)*.16)*gloss*(1.-night);
@@ -2204,29 +2207,30 @@ void main(){
     return;
   }
   vec4 tex=texture(leafTex,vUv);
-  if(tex.a<.337)discard;
+  float alpha=smoothstep(.18,.62,tex.a);
+  if(alpha<.04)discard;
   float hue=fract(seed*23.63);
   // Natural desaturated botanical aerial foliage (deep olive-forest -> sunlit leaf green, ZERO plastic neon lime!)
   vec3 tint=mix(vec3(.82,.90,.78),vec3(.98,.96,.76),hue);
-  vec3 c=tex.rgb*tint*shade/max(.68,tex.a);
+  vec3 c=tex.rgb*tint*shade/max(.64,tex.a);
   c*=skyColor*(.56+.28*hemi)+sunColor*(.14+.60*direct);
   float luma=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(luma),c,.86);
+  c=mix(vec3(luma),c,.88);
   c-=max(c-.82,0.)*.45;
   c*=mix(vec3(1.),vec3(.24,.35,.43),night);
   if(creamy>.5)c=mix(vec3(.74,.81,.70),vec3(.86,.89,.80),hemi);
   float dist=distance(eye,vPos);
   float fog=smoothstep(1050.,4400.,dist)*.38;
   vec3 fogCol=mix(mix(vec3(.88,.93,.98),vec3(.95,.92,.85),creamy),vec3(.06,.11,.20),night);
-  result=vec4(mix(c,fogCol,fog),1.);
+  result=vec4(mix(c,fogCol,fog),alpha);
 }`;
 
-// Four small branch textures shaded from the inside out. The same premultiplied
-// mip chain feeds both city trees and avenue instances, even at street level.
+// High-resolution 896x896 (448px per species = 5.4x more leaf detail!) multi-leaf botanical canopy atlas.
 function createLeafClusterTexture(gl){
-  const S=192, cv=document.createElement("canvas");
+  const S=448, cv=document.createElement("canvas");
   cv.width=cv.height=S*2;
   const ctx=cv.getContext("2d");
+  const sc=S/192;
   let seed=857735;
   const rnd=()=>(seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296;
   const tau=2*Math.PI,cos=Math.cos,sin=Math.sin;
@@ -2234,7 +2238,7 @@ function createLeafClusterTexture(gl){
     ctx.fillStyle=color;ctx.beginPath();ctx.ellipse(x,y,w,h,a,0,tau);ctx.fill();
   }
   for(let type=0;type<4;type++){
-    ctx.save();ctx.translate(type%2*S+S/2,(type>>1)*S+S/2);ctx.beginPath();ctx.rect(-S/2+2,-S/2+2,S-4,S-4);ctx.clip();
+    ctx.save();ctx.translate(type%2*S+S/2,(type>>1)*S+S/2);ctx.beginPath();ctx.rect(-S/2+4,-S/2+4,S-8,S-8);ctx.clip();ctx.scale(sc,sc);
     const colors=[[74,98,52],[66,92,52],[84,102,52],[56,84,50]][type];
     const palette=Array.from({length:48},(_,i)=>{
       const s=.42+i*.023;
@@ -2411,7 +2415,11 @@ function createCity3D(gl,pipeline){
     gl.uniform1f(treeProg.night,night);gl.uniform1f(treeProg.creamy,creamy);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,leafTex);
     gl.uniform1i(treeProg.leafTex,0);
+    gl.disable(gl.BLEND);
+    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     culling.elements(mesh.trees,vp);
+    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
+    gl.enable(gl.BLEND);
   }
 
   function drawGlass(vp,eye,light,night,creamy){
@@ -3352,42 +3360,56 @@ function createDistrict(gl,pipeline,city,district){
   }else{
     bool avenue=kind>.5&&kind<1.5,join=kind>6.5&&kind<7.5;
     vec2 uv=vec2(x,y);
-    float fine=(1.-smoothstep(.12,.52,max(dx,dy)));
-    float grain=(hash(floor(uv*12.))-.5)*.075*fine+(hash(floor(uv*.92))-.5)*.020;
+    float dxR=max(.032,fwidth(x)*.95),dyR=max(.032,fwidth(y)*.95);
+    float fine=(1.-smoothstep(.10,.46,max(dxR,dyR)));
+    float grain=(hash(floor(uv*12.))-.5)*.055*fine+(hash(floor(uv*.92))-.5)*.016;
     float lane=track/(avenue?3.:edge>6.1?2.:1.);
     float t=(l-inner)/lane;
-    float wheels=cos((t-.5)*6.283)*.010+cos(t*12.566)*.014;
-    vec3 asphalt=mix(vec3(.238,.254,.268),vec3(.296,.305,.31),cream)+grain+wheels;
-    vec3 stone=vec3(.76,.74,.68)+grain*.72;
-    vec3 grass=mix(vec3(.20,.34,.15),vec3(.36,.48,.19),.43+.3*sin(x*.14)+grain*2.);
-    vec3 curb=vec3(.88,.855,.77)+grain;
-    float stripe=ln(l-edge+.42,.078,dy);
-    vec3 ivory=vec3(.95,.936,.867);
+    float wheels=cos((t-.5)*6.283)*.009+cos(t*12.566)*.012;
+    vec3 asphalt=mix(vec3(.248,.264,.278),vec3(.302,.310,.315),cream)+grain+wheels;
+    vec3 stone=vec3(.78,.76,.70)+grain*.62;
+    vec3 grass=mix(vec3(.22,.37,.16),vec3(.36,.49,.20),.44+.28*sin(x*.14)+grain*1.8);
+    vec3 curb=vec3(.88,.855,.78)+grain*.7;
+    float stripe=ln(l-edge+.42,.082,dyR);
+    vec3 ivory=vec3(.94,.928,.870);
     if(join){
        rgb=asphalt;
     }else if(l>edge){
        float s=l-edge;
-       float stripeTile=max(ln(fract(x*.82)-.5,.024,dx*.82),ln(fract(s*1.7)-.5,.04,dy*1.7));
-       rgb=stone*(1.-stripeTile*.20*fine);
-       if(s<.27)rgb=curb;
-       else if(s>.46&&s<1.80)rgb=grass;
-       else if(s>2.04&&s<2.30)rgb=vec3(.76,.62,.36);
-       rgb*=1.-.20*ln(s-1.79,.12,dy);
+       float stripeTile=max(ln(fract(x*.82)-.5,.024,dxR*.82),ln(fract(s*1.7)-.5,.04,dyR*1.7));
+       rgb=stone*(1.-stripeTile*.16*fine);
+       // Fully derivative-antialiased curb, grass verge & accent stone strips (ZERO hard binary stair-steps!)
+       float curbM=1.-smoothstep(.27-dyR,.27+dyR,s);
+       float grassM=smoothstep(.46-dyR,.46+dyR,s)*(1.-smoothstep(1.80-dyR,1.80+dyR,s));
+       float warmM=smoothstep(2.04-dyR,2.04+dyR,s)*(1.-smoothstep(2.30-dyR,2.30+dyR,s));
+       rgb=mix(rgb,vec3(.76,.62,.36),warmM);
+       rgb=mix(rgb,grass,grassM);
+       rgb=mix(rgb,curb,curbM);
+       rgb*=1.-.18*ln(s-1.79,.12,dyR);
        alpha=1.-smoothstep(avenue?3.4:2.86,avenue?4.5:3.95,s);
     }else if(l<inner){
-       rgb=inner-l<.24?curb:grass;
-       rgb*=.86+.12*cos((inner-l)*2.8);
+       float mCurb=1.-smoothstep(.24-dyR,.24+dyR,inner-l);
+       rgb=mix(grass,curb,mCurb);
+       rgb*=.88+.10*cos((inner-l)*2.8);
     }else{
-       float mark=ln(abs(fract(t)-.5)*lane-lane*.50,.073,dy);
-       float dash=step(.57,fract(x/(avenue?9.:6.5)));
-       float middle=mark*dash*step(.32,t)*step(.34,(edge-l)/lane);
-       float yellow=inner>.05?ln(l-inner-.36,.079,dy):ln(l-.115,.075,dy);
-       rgb=mix(asphalt,ivory,max(stripe,middle)*.97);
-       rgb=mix(rgb,vec3(.994,.736,.25),yellow*.94);
-       rgb*=1.-.31*ln(l-edge,.18,dy);
-       if(kind>7.5&&x<4.3&&x>.6&&edge-l>.55&&l>inner+.44)
-           rgb=mix(rgb,ivory,ln(fract(l/.85)-.5,.254,dy/.85)*.92);
-       if(kind>7.5&&abs(x-5.)<.16&&edge-l>.35&&l>inner+.36)rgb=ivory;
+       float mark=ln(abs(fract(t)-.5)*lane-lane*.50,.076,dyR);
+       float period=avenue?9.:6.5;
+       float fx=fract(x/period),fwx=max(.015,fwidth(x/period)*1.1);
+       // Smooth antialiased dash start & end caps (eliminates jagged dashed line tips!)
+       float dash=smoothstep(.57-fwx,.57+fwx,fx)*(1.-smoothstep(.98-fwx,.98+fwx,fx));
+       float fadeDash=1.-smoothstep(.22,.48,fwx);
+       float middle=mark*mix(.42,dash,fadeDash)*smoothstep(.28,.36,t)*smoothstep(.30,.38,(edge-l)/lane);
+       float yellow=inner>.05?ln(l-inner-.36,.082,dyR):ln(l-.115,.078,dyR);
+       rgb=mix(asphalt,ivory,max(stripe,middle)*.94);
+       rgb=mix(rgb,vec3(.96,.74,.28),yellow*.90);
+       rgb*=1.-.26*ln(l-edge,.18,dyR);
+       if(kind>7.5){
+         float xWalk=smoothstep(.6-dxR,.6+dxR,x)*(1.-smoothstep(4.3-dxR,4.3+dxR,x))
+           *smoothstep(.55-dyR,.55+dyR,edge-l)*smoothstep(inner+.44-dyR,inner+.44+dyR,l);
+         if(xWalk>.005) rgb=mix(rgb,ivory,ln(fract(l/.85)-.5,.254,dyR/.85)*.90*xWalk);
+         float stopBar=ln(x-5.,.16,dxR)*smoothstep(.35-dyR,.35+dyR,edge-l)*smoothstep(inner+.36-dyR,inner+.36+dyR,l);
+         rgb=mix(rgb,ivory,stopBar*.92);
+       }
     }
   }
   rgb*=mix(vec3(1.),vec3(.32,.41,.5),night)*mix(vec3(1.),vec3(1.12,.903,.767),golden);
@@ -3459,36 +3481,41 @@ function createDistrict(gl,pipeline,city,district){
      vec2 q=uv*span;
      if(pitchRoof>.5){
        vec2 a=fwidth(q);
-       float panel=step(.92,fract(q.y*.75))*max(0.,1.-a.y*.65);
+       float fwY=max(.015,a.y*.9);
+       float panel=smoothstep(.88-fwY,.96+fwY,fract(q.y*.75))*max(0.,1.-a.y*.95);
        vec2 edge=min(uv,1.-uv)*span;
-       float rim=1.-smoothstep(.16,.38,min(edge.x,edge.y));
-       col=mix(col*.82,col*1.12,smoothstep(.35,1.2,min(edge.x,edge.y)));
-       col=mix(col,vec3(.95,.91,.82)*mix(1.,.32,night),rim*.88);
-       col+=.026*panel;
+       float eAA=max(.05,max(a.x,a.y)*.85);
+       float rim=1.-smoothstep(.16-eAA,.38+eAA,min(edge.x,edge.y));
+       col=mix(col*.84,col*1.08,smoothstep(.35,1.2,min(edge.x,edge.y)));
+       col=mix(col,vec3(.91,.87,.78)*mix(1.,.32,night),rim*.76);
+       col+=.020*panel;
      }else{
-       vec2 unit=q/vec2(2.65,3.30),f=fract(unit),w=min(fwidth(unit)*.55,vec2(.46));
+       vec2 unit=q/vec2(2.65,3.30),f=fract(unit),w=min(max(fwidth(unit)*.95,vec2(.018)),vec2(.46));
        float r=fract(sin(dot(floor(unit),vec2(77.,61.)))*71.);
-       float fade=1.-smoothstep(.30,.72,max(w.x,w.y));
+       float fade=1.-smoothstep(.20,.50,max(w.x,w.y));
        vec2 glass=smoothstep(vec2(.17)-w,vec2(.17)+w,f)*(1.-smoothstep(vec2(.83)-w,vec2(.83)+w,f));
-       float pane=glass.x*glass.y*(1.-.55*(1.-smoothstep(.01,.045+w.x,abs(f.x-.50))))*fade;
-       float cornice=1.-smoothstep(.012,.14+w.y,f.y);
-       float eaveShade=smoothstep(.82,.98,f.y)*.09;
-       vec3 wall=col*(1.+cornice*.09-eaveShade*1.35);
-       vec3 win=mix(vec3(.09,.17,.25),vec3(.28,.46,.58),.24+.54*r)*mix(1.,.38,night);
-       win*=1.-.26*smoothstep(.65,.85,f.y);
+       float pane=glass.x*glass.y*(1.-.45*(1.-smoothstep(.01,.055+w.x,abs(f.x-.50))))*fade;
+       float cornice=1.-smoothstep(.012,.16+w.y,f.y);
+       float eaveShade=smoothstep(.80,.98,f.y)*.08;
+       vec3 wall=col*(1.+cornice*.07-eaveShade*1.25);
+       vec3 win=mix(vec3(.13,.21,.29),vec3(.30,.46,.58),.24+.50*r)*mix(1.,.38,night);
+       win*=1.-.22*smoothstep(.65,.85,f.y);
        win=mix(win,mix(vec3(1.,.82,.48),vec3(.96,.91,.74),fract(r*5.3)),step(.58,r)*night);
        col=mix(wall,win,pane);
      }
 
    }else if(tint.a>1.5){
      vec4 sampleTree=texture(leaves,uv);
-     if(sampleTree.a<.34)discard;
+     float alpha=smoothstep(.18,.62,sampleTree.a);
+     if(alpha<.04)discard;
      float sunward=1.-fract(uv.y*2.);
-     col*=sampleTree.rgb*(.88+.22*sunward)/max(sampleTree.a,.68);
+     col*=sampleTree.rgb*(.88+.22*sunward)/max(sampleTree.a,.65);
      float luma=dot(col,vec3(.299,.587,.114));
-     col=mix(vec3(luma),col,.86);
+     col=mix(vec3(luma),col,.88);
      col-=max(col-.82,0.)*.40;
      col+=vec3(.145,.091,.036)*night*sampleTree.g*sunward;
+     result=vec4(col,alpha);
+     return;
    }
    result=vec4(col,1.);
  }`;
@@ -5105,16 +5132,17 @@ function createDistrict(gl,pipeline,city,district){
     gl.uniform1f(objects.night,night);gl.uniform1f(objects.time,time);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,city.leafTex);gl.uniform1i(objects.leaves,0);
     const draw=(a,n=30)=>{if(a?.count){const count=a.visible?a.visible(vp.elements):a.count;if(count){gl.bindVertexArray(a.a);gl.drawArraysInstanced(gl.TRIANGLES,0,n,count)}}};
-    visiblePlaces(view,q=>{if(q.group&&d<1450){draw(q.group.body);draw(q.group.leaf,18)}});
-    if(view.road&&d<1550)groups(view,(g,close)=>{if(close){draw(g.body);draw(g.leaf,18)}});
-    if(lakeside&&view.city3d&&!view.cut&&d<1950){draw(lakeside.group.body);draw(lakeside.group.leaf,18);}
-    if(overpass&&view.city3d&&!view.cut&&d<2200){draw(overpass.group.body);draw(overpass.group.leaf,18);}
+    const drawLeaf=a=>{if(!a?.count)return;gl.disable(gl.BLEND);gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);draw(a,18);gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);gl.enable(gl.BLEND);};
+    visiblePlaces(view,q=>{if(q.group&&d<1450){draw(q.group.body);drawLeaf(q.group.leaf)}});
+    if(view.road&&d<1550)groups(view,(g,close)=>{if(close){draw(g.body);drawLeaf(g.leaf)}});
+    if(lakeside&&view.city3d&&!view.cut&&d<1950){draw(lakeside.group.body);drawLeaf(lakeside.group.leaf);}
+    if(overpass&&view.city3d&&!view.cut&&d<2200){draw(overpass.group.body);drawLeaf(overpass.group.leaf);}
     if(towerRoofs&&view.city3d&&!view.cut&&d<1950){draw(towerRoofs);}
     if(d<1050&&hypot(view.target[0],view.target[2])<760+d){
        draw(decor);if(opaque)draw(skyline);
     }
     if(streetDetail&&view.city3d&&!view.cut&&d<540&&hypot(view.target[0],view.target[2])<480+d){
-       draw(streetDetail.body);draw(streetDetail.leaf,18);
+       draw(streetDetail.body);drawLeaf(streetDetail.leaf);
     }
  }
  return {groundPass,solidPass,facades,traffic};
@@ -5691,14 +5719,15 @@ void main(){
   return;
  }
  if(textured==1){
-  // painted anime foliage: already shaded in the picture, only dimmed at night
+  // painted foliage with smooth sub-pixel alpha-to-coverage edge (zero jagged cutout!)
   vec4 t=texture(leafMap,tex);
-  if(t.a<.4) discard;
+  float fa=smoothstep(.18,.62,t.a);
+  if(fa<.04) discard;
   if(glowPass==1){result=vec4(0.,0.,0.,1.);return;}
   vec3 c=t.rgb*mix(.93,.34,night)*mix(vec3(1.),vec3(.77,.86,1.20),night);
-  c=mix(c,vec3(dot(c,vec3(.30,.58,.12))),.22);
+  c=mix(c,vec3(dot(c,vec3(.30,.58,.12))),.20);
   if(sunOn>.5) c*=skyColor+sunColor*.45*sunlit(position,sunDir);
-  result=vec4(mix(c,mark,selected*.7),1.);
+  result=vec4(mix(c,mark,selected*.7),fa);
   return;
  }
  vec3 norm=finish==8?normalize(cross(dFdx(position),dFdy(position))):normalize(n);
@@ -5763,13 +5792,8 @@ void main(){
    result=vec4(t.rgb*mix(vec3(1.),vec3(.34,.52,.64),night)*mix(vec3(1.),vec3(1.08,.93,.77),golden),t.a);
    return;
  }
- vec3 c=texture(img,tex,-.62).rgb;
- // Crisp architectural unsharp-mask micro-clarity on near & mid 4K satellite layers (zero blur!)
- if(cream==0&&(outer==0||outer==2)){
-   vec2 ts=1./vec2(textureSize(img,0));
-   vec3 blur=(texture(img,tex+vec2(ts.x,0.),-.4).rgb+texture(img,tex-vec2(ts.x,0.),-.4).rgb+texture(img,tex+vec2(0.,ts.y),-.4).rgb+texture(img,tex-vec2(0.,ts.y),-.4).rgb)*.25;
-   c=clamp(c+(c-blur)*.42,0.,1.);
- }
+ // Silky trilinear + 16x Anisotropic sampling (zero negative-bias shimmer, zero JPEG noise amplification!)
+ vec3 c=texture(img,tex,-.10).rgb;
  if(cream==1){
    c=texture(creamBase,(position.xz-creamExtent.xy)/creamExtent.zw).rgb;
    float y=dot(c,vec3(.299,.587,.114));
@@ -5778,27 +5802,32 @@ void main(){
  }
  if(cream==0){
    float local=1.-smoothstep(185.,820.,length(position.xz));
-   c=mix(c,min(vec3(1.),c*1.06),local);
+   c=mix(c,min(vec3(1.),c*1.04),local);
    float gray=dot(c,vec3(.263,.638,.099));
-   // High-contrast crisp 4K sunlit drone color grading (rich deep foliage, clean sunlit ground!)
-   vec3 graded=mix(vec3(gray),c,1.18)*vec3(1.03,1.08,.99);
-   graded=clamp((graded-.34)*1.16+.37,.015,1.);
-   if(outer==3)graded=mix(graded,vec3(gray),.10)*vec3(1.00,1.05,1.02);
-   if(outer==2)graded*=vec3(1.03,1.06,1.00);
-   c=mix(c,graded,.94-.62*local);
+   vec3 graded=mix(vec3(gray),c,1.14)*vec3(1.01,1.05,.98);
+   graded=clamp((graded-.34)*1.10+.36,.02,1.);
+   if(outer==3)graded=mix(graded,vec3(gray),.10)*vec3(1.00,1.04,1.01);
+   if(outer==2)graded*=vec3(1.02,1.05,1.00);
+   c=mix(c,graded,.92-.58*local);
  }
  // relief: slopes facing the sun brighten, the others fall into shade
  float slope=dot(normalize(n),normalize(vec3(-.75,.95,.53)))-.718;
- c*=clamp(1.+slope*(cream==1?.75:1.12),.52,1.40);
- float yard=1.-smoothstep(130.,440.,length(position.xz));
- float grass=smoothstep(-.017,.078,c.g-max(c.r,c.b));
- float grain=fract(52.982*fract(dot(floor(position.xz*2.7),vec2(.06711,.00584))))-.5;
- float detail=1.-smoothstep(.14,1.55,length(fwidth(position.xz)));
- vec3 field=mix(vec3(.22,.39,.17),vec3(.38,.53,.24),.53+.26*sin(position.x*.21+position.z*.12)+.20*sin(position.z*.52));
- c=mix(c,field,grass*yard*.38*(1.-float(cream)))+.054*grain*detail*yard*grass;
+ c*=clamp(1.+slope*(cream==1?.75:1.05),.55,1.35);
+ // Smooth, velvet multi-octave botanical parkland turf over raw satellite grass near CHC01 (replaces blurry low-res aerial smudges!)
+ float yard=1.-smoothstep(160.,540.,length(position.xz));
+ float grass=smoothstep(-.022,.062,c.g-max(c.r*.96,c.b));
+ vec2 gp=position.xz;
+ float m1=.5+.5*sin(gp.x*.052+gp.y*.037)*cos(gp.y*.048-gp.x*.029);
+ float m2=.5+.5*sin(gp.x*.19-gp.y*.14+m1*2.1);
+ float fineM=.5+.5*sin(gp.x*.72+gp.y*.58)*cos(gp.x*.61-gp.y*.83);
+ float detail=1.-smoothstep(.10,.95,length(fwidth(gp)));
+ vec3 meadow=mix(vec3(.235,.405,.185),vec3(.345,.505,.225),m1*.62+m2*.38);
+ meadow=mix(meadow,vec3(.415,.535,.250),smoothstep(.62,.92,m2)*.26);
+ meadow*=.96+.08*fineM*detail;
+ c=mix(c,meadow,grass*yard*.74*(1.-float(cream)));
  c*=mix(vec3(1.),vec3(.28,.48,.60),night);
  c*=mix(vec3(1.),vec3(1.10,.95,.82),golden);
- // Keep the entire Thanh Ha urban core razor-sharp & crystal-clear; gentle atmospheric horizon only far beyond 1450m!
+ // Keep the entire Thanh Ha urban core crystal-clear; gentle atmospheric horizon only far beyond 1450m!
  float haze=smoothstep(1450.,6800.,length(position.xz))*(1.-smoothstep(2000.,4200.,length(mapEye.xz)));
  c=mix(c,mix(vec3(.88,.94,.985),vec3(.18,.225,.308),night),haze*.38);
  c=mix(c,vec3(.92,.66,.48),haze*golden*.30);
@@ -6144,18 +6173,17 @@ function base64Bytes(text){
   return out;
 }
 
-// A stable, bounded backing buffer. Keep render targets fixed during a gesture
-// unless multiple frames miss budget. A tap alone never changes resolution.
+// Exact native physical-pixel canvas sizing (ZERO fractional Chrome compositor moire!).
+// Supersampling (SSAA) & FXAA 3.11 happen cleanly inside the WebGL2 post-process pipeline!
 function createResolution(touch) {
   const limited = navigator.deviceMemory && navigator.deviceMemory <= 4;
   let previous = 0, until = 0, cost = 1, busy = 0, fast = 0, penalty = 0, lastChange = 0;
   return function(width, height, moving, now) {
     const w = Math.max(1,width), h = Math.max(1,height), area=w*h;
     const mobile = touch || w < 716, compact=mobile && Math.min(w,h)<600;
-    // Ultra-sharp native Retina resolution on ALL devices (never sacrifice image crispness!)
-    const cap = (limited ? 3.2 : compact ? 4.4 : mobile ? 5.8 : 12.0)*1e6;
-    const maxRatio=Math.min(Math.sqrt(cap/area),4096/Math.max(w,h),
-      Math.max(1.75,Math.min(devicePixelRatio||1,3)));
+    const cap = (limited ? 3.2 : compact ? 4.4 : mobile ? 5.8 : 10.0)*1e6;
+    const nativeDpr = Math.max(1, Math.min(devicePixelRatio || 1, 3));
+    const maxRatio=Math.min(Math.sqrt(cap/area),4096/Math.max(w,h),nativeDpr);
     if(moving) {
       const elapsed=now-previous;
       if(previous && elapsed>0 && elapsed<500) {
@@ -6171,9 +6199,9 @@ function createResolution(touch) {
       previous=now;until=now+130;
     } else previous=0;
     if(now>=until) return maxRatio;
-    const budget=(limited?1.75:compact?2.35:mobile?3.15:6.2)*1e6;
-    const base=Math.min(maxRatio,Math.sqrt(budget/area),compact?2.25:mobile?1.85:2.0);
-    return Math.min(maxRatio, Math.max(Math.min(maxRatio,1.35),base*[1,.88,.78][penalty]));
+    const budget=(limited?1.95:compact?2.55:mobile?3.35:8.5)*1e6;
+    const base=Math.min(maxRatio,Math.sqrt(budget/area));
+    return Math.min(maxRatio, Math.max(Math.min(maxRatio,mobile?1.45:1.0),base*[1,.90,.82][penalty]));
   };
 }
 
@@ -6281,7 +6309,7 @@ void main(){
     return sign;
   }
   function drawStreetNames(roads,cream){
-    const scale=canvas.width/canvas.clientWidth,w=canvas.clientWidth,h=canvas.clientHeight;
+    const scale=curW/Math.max(1,canvas.clientWidth),w=canvas.clientWidth,h=canvas.clientHeight;
     const shown=[];
     for(const road of roads){
       const p=project([road.x,.4,road.z]);
@@ -6292,7 +6320,7 @@ void main(){
     shown.sort((a,b)=>b.y-a.y);                       // the nearer name wins where two would collide
     const taken=[];
     gl.useProgram(nameSign.p);gl.bindVertexArray(emptyVao);
-    gl.uniform1i(nameSign.img,0);gl.uniform2f(nameSign.res,canvas.width,canvas.height);
+    gl.uniform1i(nameSign.img,0);gl.uniform2f(nameSign.res,curW,curH);
     gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ZERO,gl.ONE);
     gl.activeTexture(gl.TEXTURE0);
     for(const {road,x,y} of shown){
@@ -7269,7 +7297,7 @@ void main(){
     shadowPass=true;draw_();shadowPass=false;
     gl.enable(gl.BLEND);
     gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
-    gl.viewport(0,0,canvas.width,canvas.height);
+    gl.viewport(0,0,curW,curH);
   }
   function emptyShadows(){
     gl.bindFramebuffer(gl.FRAMEBUFFER,shadowMap.fbo);
@@ -7352,7 +7380,150 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
     gl.enable(gl.BLEND);gl.clearColor(0,0,0,1);
   }
 
-  let sceneTarget=null,lastMovingAt=0,lastCamSig="",stillIdle=0;
+  // ── WebGL2 4x MSAA + Internal Supersampling + FXAA 3.11 High-Quality Post-Process Pipeline ──
+  // Eliminates BOTH geometry polygon jaggies (4x MSAA) AND shader-internal jaggies on windows, roof trims,
+  // road curbs, lane dashes, and tree silhouettes (FXAA 3.11 + rotated 4-tap supersample resolve)!
+  function createPostAA(){
+    const fxaaFrag=`#version 300 es
+precision highp float;
+in vec2 uv;
+out vec4 result;
+uniform sampler2D src;
+uniform vec2 invTex;
+uniform float ssMode;
+float luma(vec3 c){return sqrt(max(0.,dot(c,vec3(.299,.587,.114))));}
+vec3 fetchClean(vec2 p){
+  if(ssMode>.5){
+    // Rotated 4-tap RGSS sub-pixel box filter for silky supersample downscaling (zero Chrome moire!)
+    vec2 o=invTex*.36;
+    return (texture(src,p+vec2(o.x,o.y*.38)).rgb+texture(src,p+vec2(-o.x,-o.y*.38)).rgb
+           +texture(src,p+vec2(-o.x*.38,o.y)).rgb+texture(src,p+vec2(o.x*.38,-o.y)).rgb)*.25;
+  }
+  return texture(src,p).rgb;
+}
+void main(){
+  vec3 rgbM=fetchClean(uv);
+  float lM=luma(rgbM);
+  float lN=luma(texture(src,uv+vec2(0.,invTex.y)).rgb);
+  float lS=luma(texture(src,uv+vec2(0.,-invTex.y)).rgb);
+  float lE=luma(texture(src,uv+vec2(invTex.x,0.)).rgb);
+  float lW=luma(texture(src,uv+vec2(-invTex.x,0.)).rgb);
+  float lMin=min(lM,min(min(lN,lS),min(lE,lW)));
+  float lMax=max(lM,max(max(lN,lS),max(lE,lW)));
+  float lRange=lMax-lMin;
+  if(lRange<max(.0312,lMax*.0833)){
+    result=vec4(rgbM,1.);
+    return;
+  }
+  float lNW=luma(texture(src,uv+vec2(-invTex.x,invTex.y)).rgb);
+  float lNE=luma(texture(src,uv+vec2(invTex.x,invTex.y)).rgb);
+  float lSW=luma(texture(src,uv+vec2(-invTex.x,-invTex.y)).rgb);
+  float lSE=luma(texture(src,uv+vec2(invTex.x,-invTex.y)).rgb);
+  float lNS=lN+lS,lEW=lE+lW;
+  float subpixAvg=(2.*(lNS+lEW)+(lNW+lNE+lSW+lSE))/12.;
+  float subpixF=clamp(abs(subpixAvg-lM)/lRange,0.,1.);
+  float subpix=(-2.*subpixF+3.)*subpixF*subpixF;
+  subpix=subpix*subpix*.72;
+  float edgeH=abs(lNW-2.*lN+lNE)+2.*abs(lW-2.*lM+lE)+abs(lSW-2.*lS+lSE);
+  float edgeV=abs(lNW-2.*lW+lSW)+2.*abs(lN-2.*lM+lS)+abs(lNE-2.*lE+lSE);
+  bool isHorz=edgeH>=edgeV;
+  float l1=isHorz?lS:lW,l2=isHorz?lN:lE;
+  float g1=abs(l1-lM),g2=abs(l2-lM);
+  bool is1Steep=g1>=g2;
+  float gScaled=.25*max(g1,g2);
+  float stepLen=isHorz?invTex.y:invTex.x;
+  float lLocalAvg=.5*(lM+(is1Steep?l1:l2));
+  if(is1Steep)stepLen=-stepLen;
+  vec2 curUv=uv;
+  if(isHorz)curUv.y+=stepLen*.5;else curUv.x+=stepLen*.5;
+  vec2 off=isHorz?vec2(invTex.x,0.):vec2(0.,invTex.y);
+  vec2 uv1=curUv-off,uv2=curUv+off;
+  float lEnd1=luma(texture(src,uv1).rgb)-lLocalAvg;
+  float lEnd2=luma(texture(src,uv2).rgb)-lLocalAvg;
+  bool r1=abs(lEnd1)>=gScaled,r2=abs(lEnd2)>=gScaled;
+  const float steps[10]=float[10](1.,1.,1.,1.,1.5,2.,2.,2.,2.,4.);
+  for(int i=0;i<10&&(!r1||!r2);i++){
+    if(!r1){uv1-=off*steps[i];lEnd1=luma(texture(src,uv1).rgb)-lLocalAvg;r1=abs(lEnd1)>=gScaled;}
+    if(!r2){uv2+=off*steps[i];lEnd2=luma(texture(src,uv2).rgb)-lLocalAvg;r2=abs(lEnd2)>=gScaled;}
+  }
+  float d1=isHorz?(uv.x-uv1.x):(uv.y-uv1.y);
+  float d2=isHorz?(uv2.x-uv.x):(uv2.y-uv.y);
+  bool d1Closer=d1<d2;
+  float dMin=min(d1,d2),span=max(d1+d2,.00001);
+  float pixelOff=-dMin/span+.5;
+  bool mSmaller=lM<lLocalAvg;
+  bool goodSpan=(d1Closer?lEnd1:lEnd2)<0.!=mSmaller;
+  float finalOff=max(goodSpan?pixelOff:0.,subpix);
+  vec2 finalUv=uv;
+  if(isHorz)finalUv.y+=finalOff*stepLen;else finalUv.x+=finalOff*stepLen;
+  vec3 outCol=texture(src,finalUv).rgb;
+  result=vec4(outCol,1.);
+}`;
+    const prog=pipeline(fxaaFrag,["src","invTex","ssMode"],quadVertex);
+    const counts=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.RGBA8,gl.SAMPLES);
+    const depths=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,gl.SAMPLES);
+    const samples=Array.from(counts||[]).filter(n=>n>0&&n<=4&&depths.includes(n)).sort((a,b)=>b-a)[0]||0;
+    let msaaFb=null,cBuf=null,zBuf=null,resFb=null,resTex=null,pw=0,ph=0,ok=true;
+    function free(){
+      if(msaaFb){gl.deleteFramebuffer(msaaFb);gl.deleteRenderbuffer(cBuf);gl.deleteRenderbuffer(zBuf);msaaFb=null;}
+      if(resFb){gl.deleteFramebuffer(resFb);gl.deleteTexture(resTex);resFb=null;resTex=null;}
+      pw=ph=0;
+    }
+    function ensure(w,h){
+      if(!ok||w*h>6800000)return false;
+      if(resFb&&pw===w&&ph===h)return true;
+      free();pw=w;ph=h;
+      resTex=gl.createTexture();gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,resTex);
+      gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+      resFb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,resFb);
+      gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,resTex,0);
+      if(samples){
+        msaaFb=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,msaaFb);
+        cBuf=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,cBuf);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.RGBA8,w,h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,cBuf);
+        zBuf=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,zBuf);
+        gl.renderbufferStorageMultisample(gl.RENDERBUFFER,samples,gl.DEPTH_COMPONENT24,w,h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,zBuf);
+        ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      }else{
+        zBuf=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,zBuf);
+        gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT24,w,h);
+        gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,zBuf);
+        ok=gl.checkFramebufferStatus(gl.FRAMEBUFFER)===gl.FRAMEBUFFER_COMPLETE;
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      if(!ok)free();
+      return ok;
+    }
+    function present(outW,outH){
+      if(msaaFb){
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER,msaaFb);
+        gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER,resFb);
+        gl.blitFramebuffer(0,0,pw,ph,0,0,pw,ph,gl.COLOR_BUFFER_BIT,gl.NEAREST);
+      }
+      gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+      gl.viewport(0,0,outW,outH);
+      gl.disable(gl.DEPTH_TEST);gl.depthMask(false);gl.disable(gl.BLEND);
+      gl.useProgram(prog.p);gl.bindVertexArray(emptyVao);
+      gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,resTex);
+      gl.uniform1i(prog.src,5);
+      gl.uniform2f(prog.invTex,1/pw,1/ph);
+      gl.uniform1f(prog.ssMode,pw>outW+2?1.:0.);
+      gl.drawArrays(gl.TRIANGLES,0,3);
+      gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+      gl.enable(gl.DEPTH_TEST);gl.depthMask(true);
+      gl.bindVertexArray(null);
+    }
+    return {ensure,free,present,frame:()=>msaaFb||resFb};
+  }
+  const postAA=createPostAA();
+
+  let sceneTarget=null,lastMovingAt=0,lastCamSig="",stillIdle=0,curW=1,curH=1;
   const still=createStillView(gl,pipeline);
   let starlight;
   let visibleFloor=[],visibleUnits=[],unitOffset=0;
@@ -7364,6 +7535,18 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
     const [w,h]=view.size??[Math.max(1,Math.round(cssW*scale)),Math.max(1,Math.round(cssH*scale))];
     if(w!==canvas.width)canvas.width=w;
     if(h!==canvas.height)canvas.height=h;
+    // On standard 100%-125% Windows monitors (dpr < 1.5), render internally at 1.5x SSAA + 4x MSAA + FXAA 3.11!
+    let ss=1;
+    if(!view.size&&!isMobile&&(devicePixelRatio||1)<1.5){
+      const targetSS=view.interacting?1.25:1.5;
+      ss=Math.min(targetSS,Math.sqrt(5200000/Math.max(1,w*h)),3600/Math.max(1,Math.max(w,h)));
+      if(ss<1.06)ss=1;
+    }
+    let rw=Math.max(1,Math.round(w*ss)),rh=Math.max(1,Math.round(h*ss));
+    // Desktop: ALWAYS 4x MSAA + SSAA + FXAA 3.11. Mobile: direct 4x MSAA during active drag for 60 FPS + FXAA 3.11 the moment touch rests!
+    const usePost=(!isMobile||!view.interacting)&&postAA.ensure(rw,rh);
+    if(!usePost){rw=w;rh=h;}
+    curW=rw;curH=rh;
     const {distance,heading,pitch,target,theme,family,road,water,ring}=view;
     const walk=view.tour&&tours.get(view.tour.code)?view.tour:null;
     const ar=walk?null:(view.ar360??null);
@@ -7430,20 +7613,25 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
     // Only engage offscreen MSAA still-cache once camera is genuinely stationary (>=2 frames) -> zero FBO blit cost during flights/spins!
     const frozen=stillIdle>=2&&view.cacheScene&&!view.size&&!walk&&!ar&&!view.free&&!cut&&!view.roofPlan&&!view.interacting&&
       !view.sun&&!view.district&&!view.showRadii&&!view.poiAnchors?.length&&road&&view.city3d&&city3d.hasData()&&
-      distance<1490&&still.ensure(w,h);
-    const key=frozen?[assetVersion,theme,water,view.frosted,view.hover,w,h,...vp.elements.map(v=>Math.round(v*1e5)),...(view.moonDir||[])].join('|'):null;
+      distance<1490&&still.ensure(rw,rh);
+    const key=frozen?[assetVersion,theme,water,view.frosted,view.hover,rw,rh,...vp.elements.map(v=>Math.round(v*1e5)),...(view.moonDir||[])].join('|'):null;
     const liveSky=(restored)=>{
       if(night>.999&&!view.sun&&!view.size&&!walk&&!ar&&!view.free&&!cut&&!view.roofPlan){
         starlight??=createStarlight(gl,pipeline,nightWeather);
-        starlight.draw(camera,vp,view,time,w,h,cssW,cssH,restored);
+        starlight.draw(camera,vp,view,time,rw,rh,cssW,cssH,restored);
       }else starlight?.reset();
     };
     const redrawTraffic=(restored)=>{
+      sceneTarget=usePost?postAA.frame():null;
+      gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
+      gl.viewport(0,0,rw,rh);
       still.restore(_invVp.copy(vp).invert(),night,time);
       liveSky(restored);
       district.traffic.prepare(vp,view,time,night,light,_eyeArr,true);
       gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,shadows?shadowMap.depth:shadowBlank.depth);
       district.traffic.solid(vp,view,light,night,_eyeArr,shadows);
+      sceneTarget=null;
+      if(usePost)postAA.present(w,h);
     };
     if(!frozen)still.clear();
     if(cut||ar||walk||view.roofPlan||distance>1800)still.free();
@@ -7463,9 +7651,10 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
     gl.uniform1f(mesh.golden,+golden);gl.uniform3fv(mesh.sunDir,light.dir);gl.uniform3fv(mesh.sunColor,light.color);
     gl.uniform3fv(mesh.skyColor,light.sky);gl.uniform1f(mesh.night,night);
     gl.uniform1f(mesh.time,frozen?-1:time);gl.uniform1f(mesh.sunOn,0);
-    if(mirrorAmount>0)riverMirror(w,h,[night,...light.dir].join(","),exterior);
-    sceneTarget=frozen?still.frame():null;gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
-    gl.viewport(0,0,w,h);
+    if(mirrorAmount>0)riverMirror(rw,rh,[night,...light.dir].join(","),exterior);
+    sceneTarget=frozen?still.frame():(usePost?postAA.frame():null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,sceneTarget);
+    gl.viewport(0,0,rw,rh);
     gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
     gl.disable(gl.DEPTH_TEST);gl.depthMask(false);
     // The central satellite layer is opaque inside 396 m and the terrain is
@@ -7543,7 +7732,7 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
       if(road||water){
         gl.useProgram(osm.p);
         gl.uniform1i(osm.grain,1);gl.uniform3fv(osm.sunDir,light.dir);
-        gl.uniform1f(osm.mirrorAmount,mirrorAmount);gl.uniform2f(osm.resolution,w,h);
+        gl.uniform1f(osm.mirrorAmount,mirrorAmount);gl.uniform2f(osm.resolution,rw,rh);
         gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,mirror?.tex??detail);
         gl.uniform1i(osm.mirrored,5);
         gl.uniformMatrix4fv(osm.vp,false,vp.elements);gl.uniformMatrix4fv(osm.model,false,identity.elements);
@@ -7672,6 +7861,8 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
       room.front.set(walk.door);
       world(room.group,walk.base,false);
       if(sun)tintHour(light);
+      sceneTarget=null;
+      if(usePost)postAA.present(w,h);
       return;
     }
     building();
@@ -7747,7 +7938,7 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
     if(!ar&&!view.district&&distance>20000&&cloudTextures.length){
       gl.useProgram(cloud.p);gl.uniformMatrix4fv(cloud.vp,false,vp.elements);
       const eye=camera.position;
-      gl.uniform3fv(cloud.eye,eye.toArray());gl.uniform1i(cloud.img,0);gl.uniform2f(cloud.res,w,h);
+      gl.uniform3fv(cloud.eye,eye.toArray());gl.uniform1i(cloud.img,0);gl.uniform2f(cloud.res,rw,rh);
       gl.uniform2f(cloud.focus,.5+view.offsetX,.5-view.offsetY);
       gl.uniform3fv(cloud.shade,night>.5?[.20,.27,.40]:theme==="cream"?[1,.97,.92]:[1,1,1]);
       const fade=night>.5?.6:theme==="cream"?.6:1;
@@ -7762,10 +7953,10 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
     }
     gl.depthMask(true);
     if(sun)tintHour(light);
-    if(night>.5&&!isPhone&&!view.interacting&&distance<950)addHalo(w,h,()=>building(true));
+    if(night>.5&&!isPhone&&!view.interacting&&distance<950)addHalo(rw,rh,()=>building(true));
     sceneTarget=null;
     if(frozen){if(still.save(key))redrawTraffic(false);else render({...view,cacheScene:false},time);}
-    else liveSky(false);
+    else{liveSky(false);if(usePost)postAA.present(w,h);}
   }
 
 
