@@ -3346,6 +3346,198 @@ function createDistrict(gl,pipeline,city,district){
 }
 
 
+// Small sky-only passes run after resolving the stationary scene, also while orbiting.
+// Unit directions ignore the observer's position. At far depth the tower and trees
+// occlude the stars naturally. All intensities are added in the same space as the moon.
+function createStarlight(gl,pipeline,weather){
+  const points=pipeline(`#version 300 es
+  precision highp float;
+  flat in vec3 tint;
+  flat in float flare;
+  out vec4 result;
+  void main(){
+    vec2 r=(gl_PointCoord-.5)*2.;
+    float d=dot(r,r);
+    float core=exp(-17.5*d);
+    float haze=.126*exp(-4.2*d);
+    float rays=exp(-5.6*d-29.*min(abs(r.x),abs(r.y)));
+    result=vec4(tint*(core+haze+flare*.47*rays),0.);
+  }`,['vp','moonDir','clockSec','ratio','weatherTime'],`#version 300 es
+  precision highp float;
+  layout(location=0) in vec4 star;
+  layout(location=1) in vec2 spectral;
+  uniform mat4 vp;
+  uniform vec3 moonDir;
+  uniform float clockSec,ratio,weatherTime;
+  flat out vec3 tint;
+  flat out float flare;
+  ${weather}
+  void main(){
+    vec3 dir=star.xyz;
+    vec4 q=vp*vec4(dir,0.);
+    gl_Position=q.xyww;
+    gl_PointSize=1.;tint=vec3(0.);flare=0.;
+    if(q.w<=0.||any(greaterThan(abs(q.xy),q.ww)))return;
+    float height=dir.y;
+    float strength=star.w;
+    float seed=spectral.x;
+    float cycle=seed*88.+clockSec*(.96+1.56*fract(seed*29.));
+    float scintillation=.90+.15*sin(cycle)+.073*sin(cycle*1.81+seed*23.);
+    vec2 p=dir.xz/(.26+height)*vec2(2.49,4.38)+vec2(weatherTime*.0016,7.83);
+    float cloud=smoothstep(.392,.805,vapour(p+vec2(.0,.87*mistLayer(p*.68))));
+    float transmission=(1.-cloud*.89)*smoothstep(.013,.098,height)*
+                       smoothstep(.024,.132,length(dir-moonDir));
+    float hue=spectral.y;
+    vec3 color=mix(vec3(.63,.81,1.),vec3(.98,.984,1.),smoothstep(.0,.75,hue));
+    color=mix(color,vec3(1.,.83,.61),smoothstep(.76,1.,hue));
+    flare=smoothstep(.83,1.,strength);
+    tint=color*transmission*(.284+strength*.82)*scintillation;
+    gl_PointSize=max(3.,ratio*(3.88+2.92*strength+2.72*flare));
+  }`);
+  // Seed only the visible elevation band of the exterior camera. The sky is the
+  // same on every visit, with some loose stellar groups among the field stars.
+  let seed=197911;
+  const rand=()=>(seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296;
+  const catalogue=[];
+  function star(az,h,mag){
+    const r=Math.sqrt(1-h*h);
+    catalogue.push(r*Math.sin(az),h,r*Math.cos(az),mag,rand(),rand());
+  }
+  for(let i=0;i<4890;i++)star(rand()*2*Math.PI,.016+rand()*.39,Math.pow(rand(),3.1));
+  for(let i=0;i<95;i++){
+    const az=rand()*2*Math.PI,h=.045+rand()*.30;
+    for(let j=0;j<7;j++)star(az+(rand()-rand())*.032,h+(rand()-rand())*.022,.52*rand());
+  }
+  const vao=gl.createVertexArray();
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(catalogue),gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,4,gl.FLOAT,false,24,0);
+  gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,24,16);
+  gl.bindVertexArray(null);
+  // Only the narrow swept strip is rasterised. Distance along the flight encodes
+  // the age of the thinning tail, not a fixed line attached to the moving head.
+  const streak=pipeline(`#version 300 es
+  precision highp float;
+  uniform float progress;
+  in vec2 track;
+  flat in float span;
+  out vec4 result;
+  void main(){
+    float x=track.x/span;
+    float t=progress-x;
+    float y=abs(track.y);
+    float endFade=smoothstep(0.,.15,x)*(1.-smoothstep(.70,1.,x));
+    float age=max(0.,t);
+    float radius=.53+age*1.19;
+    float trail=endFade*smoothstep(-1.4/span,0.,t)*exp(-4.8*age)*(1.-smoothstep(.34,.57,age));
+    float core=exp(-y*y/(radius*radius));
+    float veil=.175*exp(-.135*y*y);
+    vec3 ice=vec3(.79,.92,1.);
+    vec3 hue=mix(ice,vec3(.45,.63,1.),smoothstep(0.,.5,age));
+    float halo=smoothstep(.018,.16,progress)*(1.-smoothstep(.70,1.,progress));
+    float dx=t*span;
+    float d2=dx*dx+y*y;
+    vec3 head=vec3(1.,.974,.858)*(1.78*exp(-.42*d2)+.26*exp(-.028*d2));
+    float fire=exp(-dx*dx*.006-y*y*.49);
+    result=vec4(hue*trail*(core+veil)+halo*(head+ice*fire*.51),0.);
+  }`,['screen','ends','ratio','progress'],`#version 300 es
+  uniform vec2 screen;
+  uniform vec4 ends;
+  uniform float ratio;
+  out vec2 track;
+  flat out float span;
+  void main(){
+    vec2 delta=ends.zw-ends.xy;
+    vec2 along=normalize(delta),normal=vec2(-along.y,along.x);
+    span=length(delta)/ratio;
+    track=vec2((gl_VertexID&1)==0?-16.:span+16.,gl_VertexID<2?-16.:16.);
+    vec2 px=ends.xy+(along*track.x+normal*track.y)*ratio;
+    gl_Position=vec4(px*2./screen-1.,1.,1.);
+  }`);
+
+  let next=null,flight=null,weatherTime=0,first=true;
+  function launch(camera,vp,moonDir,cssW,cssH,horizon,now){
+    const portrait=cssW<cssH;
+    let left=first||rand()<.5;
+    first=false;
+    const a=.075+rand()*.16;
+    const b=a+(portrait ? .4 : .25)+rand()*.086;
+    const high=Math.min((cssH<520?52:71)/cssH,horizon*.44);
+    const top=high+(horizon*.53-high)*rand()*.69;
+    const bottom=top+(horizon*.83-top)*(.55+.32*rand());
+    // Keep the entire glowing trail clear of the moon, even after a camera turn.
+    const moon=new Vector3();
+    project(new Vector3().fromArray(moonDir),vp.elements,moon);
+    if(moon.z>.1){
+      const mx=(moon.x+1)*.5,my=(1-moon.y)*.5;
+      const clearance=fromLeft=>{
+        const dx=(fromLeft?1:-1)*(b-a)*cssW,dy=(bottom-top)*cssH;
+        const u=(mx-(fromLeft?a:1-a))*cssW,v=(my-top)*cssH;
+        const s=Math.max(0,Math.min(1,(u*dx+v*dy)/(dx*dx+dy*dy)));
+        return Math.hypot(u-dx*s,v-dy*s);
+      };
+      if(clearance(left)<cssH*.062&&clearance(!left)>clearance(left))left=!left;
+    }
+    function bearing(x,y){
+      return new Vector3(x*2-1,1-y*2,0).unproject(camera).sub(camera.position).normalize();
+    }
+    return {a:bearing(left?a:1-a,top),b:bearing(left?b:1-b,bottom),start:now,duration:.76+.28*rand()};
+  }
+  function draw(camera,vp,view,now,w,h,cssW,cssH,restored){
+    const moonDir=view.moonDir||[.126,.091,.988];
+    const ratio=Math.max(.85,h/cssH);
+    const meter=camera.projectionMatrix.elements[5];
+    const pitch=Math.asin(Math.max(-1,Math.min(1,camera.matrixWorld.elements[9])));
+    const horizon=.5+(view.offsetY||0)-Math.tan(pitch)*meter*.5;
+    if(horizon<.044){flight=null;next=null;return}
+    if(!restored)weatherTime=now;
+    gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(false);
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);
+    gl.bindVertexArray(vao);gl.useProgram(points.p);
+    gl.uniformMatrix4fv(points.vp,false,vp.elements);
+    gl.uniform3fv(points.moonDir,moonDir);
+    gl.uniform1f(points.ratio,ratio);
+    gl.uniform1f(points.clockSec,now);
+    gl.uniform1f(points.weatherTime,weatherTime);
+    gl.drawArrays(gl.POINTS,0,catalogue.length/6);
+
+    // Keep the first sighting early, then allow ten seconds between launches.
+    // A paused clock is also used by reduced-motion mode and still exports.
+    if(now>0&&horizon>.125){
+      if(next===null)next=now+4.4;
+      if(now>=next&&!view.interacting){
+        flight=launch(camera,vp,moonDir,cssW,cssH,horizon,now);
+        next=now+10;
+      }
+      if(flight){
+        const progress=(now-flight.start)/flight.duration;
+        if(progress>=1.57)flight=null;
+        else{
+          project(flight.a,vp.elements,a);
+          project(flight.b,vp.elements,b);
+          if(a.z>.1&&b.z>.1&&Math.hypot(a.x-b.x,a.y-b.y)>.01){
+            gl.useProgram(streak.p);gl.uniform2f(streak.screen,w,h);
+            gl.uniform4f(streak.ends,(a.x+1)*.5*w,(a.y+1)*.5*h,(b.x+1)*.5*w,(b.y+1)*.5*h);
+            gl.uniform1f(streak.ratio,ratio);gl.uniform1f(streak.progress,progress);
+            gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
+          }
+        }
+      }
+    }else{flight=null;next=null}
+    gl.bindVertexArray(null);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(true);
+  }
+  const a=new Vector3(),b=new Vector3();
+  function project({x,y,z},m,p){
+    const w=m[3]*x+m[7]*y+m[11]*z;
+    p.z=w;
+    if(w>.1){
+      p.x=(m[0]*x+m[4]*y+m[8]*z)/w;
+      p.y=(m[1]*x+m[5]*y+m[9]*z)/w;
+    }
+  }
+  return {draw,reset(){flight=null;next=null;first=true}};
+}
+
 import { Box3, Matrix4, OrthographicCamera, PerspectiveCamera, Quaternion, Ray, Vector3 } from "three";
 
 const srgb=v=>v<=.0031308?v*12.92:1.055*Math.pow(Math.max(0,v),1/2.4)-.055;
@@ -3906,26 +4098,7 @@ void main(){
  ray=far.xyz/far.w-eye;
  gl_Position=vec4(p,0.,1.);
 }`;
-const skyFrag=`#version 300 es
-precision highp float;
-in vec3 ray; out vec4 result;
-uniform float time;
-uniform float night;
-uniform float creamy;
-uniform vec3 sunDir;
-uniform sampler2D skyPano;
-uniform float useSkyPano;
-uniform float skyYaw,regional;
-float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
-float vnoise(vec2 p){
- vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
- return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);
-}
-float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vnoise(p);p=p*2.05+vec2(13.7,9.2);a*=.5;}return v;}
-// The moon is positioned in world space on entering the night view. It remains in that
-// direction during camera motion and never follows the cursor or appears on the terrain.
-uniform vec3 moonDir;
-// Integer lattice keys give shared corners precisely the same value on mobile GPUs.
+const nightWeather=`// Integer lattice keys give shared corners precisely the same value on mobile GPUs.
 float airKey(vec2 i){
   uvec2 u=uvec2(ivec2(i));
   uint b=(u.x*0x8da6b343u)^(u.y*0xd8163841u);
@@ -3945,6 +4118,27 @@ float vapour(vec2 p){
   }
   return n;
 }
+`;
+const skyFrag=`#version 300 es
+precision highp float;
+in vec3 ray; out vec4 result;
+uniform float time;
+uniform float night;
+uniform float creamy;
+uniform vec3 sunDir;
+uniform sampler2D skyPano;
+uniform float useSkyPano;
+uniform float skyYaw,regional;
+float hash21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float vnoise(vec2 p){
+ vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash21(i),hash21(i+vec2(1,0)),f.x),mix(hash21(i+vec2(0,1)),hash21(i+vec2(1,1)),f.x),f.y);
+}
+float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vnoise(p);p=p*2.05+vec2(13.7,9.2);a*=.5;}return v;}
+// The moon is positioned in world space on entering the night view. It remains in that
+// direction during camera motion and never follows the cursor or appears on the terrain.
+uniform vec3 moonDir;
+${nightWeather}
 vec3 eveningSky(vec3 d) {
   float h=max(d.y,0.);
   vec3 edge=vec3(.305,.366,.488);
@@ -3962,12 +4156,6 @@ vec3 eveningSky(vec3 d) {
     float thin=vapour(p+vec2(.0,.87*mistLayer(p*.68)));
     float cloud=smoothstep(.392,.805,thin)*smoothstep(.0,.036,h);
     float fog=exp(-ang*6.8);
-    vec2 g=d.xz/(h+.72)*139.;
-    vec2 cell=floor(g);
-    float key=hash21(cell+9.7);
-    vec2 pt=fract(g)-vec2(.22+.56*hash21(cell+16.53),.22+.56*hash21(cell-18.47));
-    float spark=(1.-smoothstep(.012,.10,length(pt)))*step(.993,key);
-    sky+=spark*vec3(.73,.829,1.)*(.4+.27*hash21(cell))*smoothstep(.03,.165,h)*smoothstep(.036,.14,ang)*(1.-cloud);
     sky+=vec3(.13,.183,.235)*cloud*(.398+.746*fog);
     sky+=vec3(.36,.454,.56)*(.26*exp(-rad*.146)+.57*exp(-rad*.84)+.27*exp(-rad*1.81));
     if(limb>0.){
@@ -5285,6 +5473,7 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
 
   let sceneTarget=null;
   const still=createStillView(gl,pipeline);
+  let starlight;
   let visibleFloor=[],visibleUnits=[],unitOffset=0;
   function render(view,time){
     if(!maps.length)return;
@@ -5356,15 +5545,22 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
       !view.sun&&!view.district&&!view.showRadii&&!view.poiAnchors?.length&&road&&view.city3d&&city3d.hasData()&&
       distance<1490&&still.ensure(w,h);
     const key=frozen?[assetVersion,theme,water,view.frosted,view.hover,w,h,...vp.elements.map(v=>Math.round(v*1e5)),...(view.moonDir||[])].join('|'):null;
-    const redrawTraffic=()=>{
+    const liveSky=(restored)=>{
+      if(night>.999&&!view.sun&&!view.size&&!walk&&!ar&&!view.free&&!cut&&!view.roofPlan){
+        starlight??=createStarlight(gl,pipeline,nightWeather);
+        starlight.draw(camera,vp,view,time,w,h,cssW,cssH,restored);
+      }else starlight?.reset();
+    };
+    const redrawTraffic=(restored)=>{
       still.restore(_invVp.copy(vp).invert(),night,time);
+      liveSky(restored);
       district.traffic.prepare(vp,view,time,night,light,_eyeArr,true);
       gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,shadows?shadowMap.depth:shadowBlank.depth);
       district.traffic.solid(vp,view,light,night,_eyeArr,shadows);
     };
     if(!frozen)still.clear();
     if(cut||ar||walk||view.roofPlan||distance>1800)still.free();
-    if(frozen&&still.same(key)){redrawTraffic();return;}
+    if(frozen&&still.same(key)){redrawTraffic(true);return;}
     const exterior=()=>{
       for(const group of context)world(group,0,false,null,roofPlanOn&&group.role==="roof");
       for(const group of floors)world(group,0,false);
@@ -5678,7 +5874,8 @@ void main(){ gl_Position=vec4(vec2((gl_VertexID<<1)&2,gl_VertexID&2)*2.-1.,0.,1.
     if(sun)tintHour(light);
     if(night>.5&&!isPhone&&!view.interacting&&distance<950)addHalo(w,h,()=>building(true));
     sceneTarget=null;
-    if(frozen){if(still.save(key))redrawTraffic();else render({...view,cacheScene:false},time);}
+    if(frozen){if(still.save(key))redrawTraffic(false);else render({...view,cacheScene:false},time);}
+    else liveSky(false);
   }
 
 
