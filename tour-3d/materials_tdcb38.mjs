@@ -426,8 +426,9 @@ function createContactShadowTex() {
 }
 
 export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) {
-  _TEX_SCALE = isMobile ? 0.5 : 1.0;
-  _MAX_ANISO = Math.min(maxAniso, isMobile ? 4 : 16);
+  // ALWAYS keep FULL 2K PBR wood, Calacatta marble, Travertine tile & linen textures + 16x Anisotropy on ALL devices!
+  _TEX_SCALE = 1.0;
+  _MAX_ANISO = Math.min(maxAniso, 16);
   const oak = createOakTextures();
   const bath = createBathTileTextures();
   const marbleWarm = createMarbleTextures(true);

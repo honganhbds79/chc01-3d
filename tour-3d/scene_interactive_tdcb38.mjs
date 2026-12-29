@@ -29,7 +29,7 @@ function framePt(box4, back, u, v) {
 
 export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
   const isMobile = Boolean(opts.isMobile);
-  const maxAniso = opts.maxAniso || (isMobile ? 4 : 16);
+  const maxAniso = opts.maxAniso || 16;
   const unitCode = opts.unitCode || spec.arch;
   const floorLabel = opts.floorLabel || 'Tầng 08';
   const skyYaw = opts.skyYaw ?? 0.84;
@@ -965,10 +965,10 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
   skySphere.position.set(0, -3.2, 0);
   scene.add(skySphere);
 
-  const skyUrl = isMobile ? './assets/sky-mobile.webp' : './assets/sky-hd.webp';
+  const skyUrl = './assets/sky-hd.webp';
   texLoader.load(skyUrl, tex => {
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = Math.min(maxAniso, isMobile ? 4 : 16);
+    tex.anisotropy = Math.min(maxAniso, 16);
     skySphereMat.map = tex; skySphereMat.needsUpdate = true;
     resolveTex();
   }, undefined, () => resolveTex());
@@ -1018,11 +1018,12 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
   // ═══════════════════════════════════════════════════════════════
   // 6. ÁNH SÁNG STUDIO CORONA (SHADOW 4096×4096 TỰ CĂN THEO KÍCH THƯỚC TỪNG CĂN!)
   // ═══════════════════════════════════════════════════════════════
-  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x7c6c5c, 0.56));
-  const sun = new THREE.DirectionalLight(0xffe4b5, 1.55);
+  scene.add(new THREE.HemisphereLight(0xfff8ee, 0x7c6c5c, 0.52));
+  const sun = new THREE.DirectionalLight(0xffe6ba, 1.72);
   sun.position.set(-10.5, 12.0, 13.5);
   sun.castShadow = true;
-  const shRes = isMobile ? 1024 : 2048;
+  // Static shadowMap (autoUpdate = false) -> 0 ms/frame runtime cost during walkthrough! Keep razor-sharp 2K/4K!
+  const shRes = isMobile ? 2048 : 4096;
   sun.shadow.mapSize.set(shRes, shRes);
   const shHalf = Math.max(5.5, diag * 0.62);
   sun.shadow.camera.near = 2; sun.shadow.camera.far = 42;
