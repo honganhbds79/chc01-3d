@@ -7,15 +7,15 @@
 <link rel="icon" href="data:,">
 <style>
   :root {
-    --bg: #061318;
-    --panel: rgba(7, 22, 26, 0.84);
-    --panel-strong: rgba(5, 16, 20, 0.92);
-    --cyan: #24e5c8;
-    --gold: #f2c44b;
-    --gold-soft: #fce29a;
+    --bg: #0b2a25;
+    --panel: rgba(6, 38, 34, 0.84);
+    --panel-strong: rgba(6, 37, 33, 0.92);
+    --cyan: #f3d396;
+    --gold: #edc782;
+    --gold-soft: #f8dfab;
     --text: #f4f8f9;
     --muted: rgba(220, 238, 240, 0.72);
-    --border: rgba(36, 229, 200, 0.28);
+    --border: rgba(234, 205, 149, 0.28);
     --font: "Be Vietnam Pro", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -31,13 +31,13 @@
   #loader {
     position: fixed; inset: 0; z-index: 50;
     display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    background: radial-gradient(circle at 50% 42%, #0e2c33 0%, #061318 72%);
+    background: radial-gradient(circle at 50% 42%, #0e2c33 0%, #0b2a25 72%);
     transition: opacity 0.36s ease, visibility 0.36s ease;
   }
   #loader.off { opacity: 0; visibility: hidden; pointer-events: none; }
   .spin {
     width: 46px; height: 46px; border-radius: 50%;
-    border: 3px solid rgba(36, 229, 200, 0.20);
+    border: 3px solid rgba(234, 205, 149, 0.20);
     border-top-color: var(--gold); border-right-color: var(--cyan);
     animation: sp 0.85s linear infinite;
   }
@@ -74,10 +74,10 @@
   }
   .pill {
     font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 7px;
-    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(36, 229, 200, 0.22);
+    background: rgba(255, 255, 255, 0.07); border: 1px solid rgba(234, 205, 149, 0.22);
     color: var(--text); white-space: nowrap;
   }
-  .pill.gold { color: var(--gold); border-color: rgba(242, 196, 75, 0.45); background: rgba(242, 196, 75, 0.11); }
+  .pill.gold { color: var(--gold); border-color: rgba(253, 225, 167, 0.45); background: rgba(253, 225, 167, 0.11); }
   .pill.cyan { color: var(--cyan); }
 
   .top-right {
@@ -85,14 +85,14 @@
   }
   .top-actions { display: flex; align-items: center; gap: 8px; }
   .btn-exit {
-    appearance: none; border: 1px solid rgba(242, 196, 75, 0.55);
+    appearance: none; border: 1px solid rgba(253, 225, 167, 0.55);
     background: var(--panel-strong); color: var(--gold-soft);
     backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
     padding: 9px 14px; border-radius: 999px; font: 700 13px/1 var(--font);
     white-space: nowrap; cursor: pointer; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
     transition: transform 0.15s, background 0.15s;
   }
-  .btn-exit:hover { background: rgba(242, 196, 75, 0.18); color: #fff; }
+  .btn-exit:hover { background: rgba(253, 225, 167, 0.18); color: #fff; }
   .btn-exit:active { transform: scale(0.96); }
   .btn-icon {
     appearance: none; border: 1px solid var(--border);
@@ -100,11 +100,11 @@
     padding: 9px 11px; border-radius: 999px; font: 700 12px/1 var(--font);
     cursor: pointer; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
   }
-  .btn-icon[aria-pressed="true"] { background: rgba(36, 229, 200, 0.18); border-color: var(--cyan); color: #fff; }
+  .btn-icon[aria-pressed="true"] { background: rgba(234, 205, 149, 0.18); border-color: var(--cyan); color: #fff; }
 
   /* Radar mặt bằng 60 FPS góc trên-phải */
   #radar-wrap {
-    background: rgba(6, 17, 23, 0.86); border: 1px solid rgba(36, 229, 200, 0.42);
+    background: rgba(6, 38, 34, 0.86); border: 1px solid rgba(234, 205, 149, 0.42);
     border-radius: 14px; padding: 6px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42);
     backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
     transition: opacity 0.25s, transform 0.25s;
@@ -132,13 +132,13 @@
     padding: 7px 12px; border-radius: 999px; font: 600 12px/1.1 var(--font);
     white-space: nowrap; cursor: pointer; transition: all 0.16s;
   }
-  .chip:hover { border-color: rgba(36, 229, 200, 0.55); background: rgba(36, 229, 200, 0.12); }
+  .chip:hover { border-color: rgba(234, 205, 149, 0.55); background: rgba(234, 205, 149, 0.12); }
   .chip[aria-pressed="true"] {
-    background: linear-gradient(135deg, rgba(242, 196, 75, 0.95), #d9a42c);
+    background: linear-gradient(135deg, rgba(253, 225, 167, 0.95), #dfb76c);
     color: #071418; border-color: #f8dd89; font-weight: 800;
   }
   .chip.mode[aria-pressed="true"] {
-    background: rgba(36, 229, 200, 0.22); color: var(--cyan); border-color: var(--cyan); font-weight: 700;
+    background: rgba(234, 205, 149, 0.22); color: var(--cyan); border-color: var(--cyan); font-weight: 700;
   }
 
   .ctrl-row {
@@ -199,7 +199,7 @@
 
 <div class="top-bar">
   <div class="head-card">
-    <div class="kicker"><i></i><span>3D MODERN LUXURY · TÒA CHC01</span></div>
+    <div class="kicker"><i></i><span>NỘI THẤT MINH HỌA · CHC01</span></div>
     <div class="head-title" id="ui-title">Căn hộ CH:05 · Tầng 08</div>
     <div class="head-specs" id="ui-specs"></div>
   </div>
@@ -588,7 +588,7 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
   rg.fillStyle = '#07151b'; rg.fillRect(0, 0, W, H);
 
   // Lưới CAD mỏng
-  rg.strokeStyle = 'rgba(36,229,200,0.07)'; rg.lineWidth = 1;
+  rg.strokeStyle = 'rgba(234,205,149,0.07)'; rg.lineWidth = 1;
   for (let x = 0; x < W; x += 22) { rg.beginPath(); rg.moveTo(x, 0); rg.lineTo(x, H); rg.stroke(); }
   for (let y = 0; y < H; y += 22) { rg.beginPath(); rg.moveTo(0, y); rg.lineTo(W, y); rg.stroke(); }
 
@@ -601,9 +601,9 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
   const my = py => oy + (py - B.y0) * sc;
 
   rg.font = '800 13px "Be Vietnam Pro", sans-serif';
-  rg.fillStyle = '#24e5c8'; rg.textBaseline = 'top';
+  rg.fillStyle = '#f3d396'; rg.textBaseline = 'top';
   rg.fillText(`RADAR · ${meta.code}`, 12, 10);
-  rg.textAlign = 'right'; rg.fillStyle = '#fce29a';
+  rg.textAlign = 'right'; rg.fillStyle = '#f8dfab';
   rg.fillText('LIVE 60FPS', W - 12, 10);
   rg.textAlign = 'left';
 
@@ -619,10 +619,10 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
     }
     rg.closePath();
     const inside = !isDoll && occupied;
-    rg.fillStyle = inside ? 'rgba(36, 229, 200, 0.28)' : 'rgba(255, 255, 255, 0.04)';
+    rg.fillStyle = inside ? 'rgba(234, 205, 149, 0.28)' : 'rgba(255, 255, 255, 0.04)';
     rg.fill();
     rg.font = '700 11px "Be Vietnam Pro", sans-serif';
-    rg.fillStyle = inside ? '#24e5c8' : 'rgba(220,238,240,0.48)';
+    rg.fillStyle = inside ? '#f3d396' : 'rgba(220,238,240,0.48)';
     rg.textAlign = 'center'; rg.textBaseline = 'middle';
     rg.fillText(rm.label, mx(rm.cx ?? (rm.x0+rm.x1)/2), my(rm.cy ?? (rm.y0+rm.y1)/2));
   }
@@ -634,7 +634,7 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
     w.pts.forEach(([px, py], i) => i === 0 ? rg.moveTo(mx(px), my(py)) : rg.lineTo(mx(px), my(py)));
     rg.stroke();
   }
-  rg.strokeStyle = 'rgba(36,229,200,0.75)'; rg.lineWidth = 1.6;
+  rg.strokeStyle = 'rgba(234,205,149,0.75)'; rg.lineWidth = 1.6;
   for (const r of spec.mota.rails) {
     rg.beginPath();
     r.forEach(([px, py], i) => i === 0 ? rg.moveTo(mx(px), my(py)) : rg.lineTo(mx(px), my(py)));
@@ -646,12 +646,12 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
     const cy = my(clamp(camPy, B.y0 - 20, B.y1 + 20));
     const grad = rg.createRadialGradient(cx, cy, 3, cx, cy, 52);
     grad.addColorStop(0, 'rgba(242,196,75,0.82)');
-    grad.addColorStop(0.6, 'rgba(36,229,200,0.34)');
-    grad.addColorStop(1, 'rgba(36,229,200,0)');
+    grad.addColorStop(0.6, 'rgba(234,205,149,0.34)');
+    grad.addColorStop(1, 'rgba(234,205,149,0)');
     rg.fillStyle = grad;
     rg.beginPath(); rg.moveTo(cx, cy); rg.arc(cx, cy, 52, yawRad - 0.56, yawRad + 0.56); rg.closePath(); rg.fill();
     rg.beginPath(); rg.arc(cx, cy, 6, 0, Math.PI * 2);
-    rg.fillStyle = '#f2c44b'; rg.fill();
+    rg.fillStyle = '#edc782'; rg.fill();
     rg.strokeStyle = '#fff'; rg.lineWidth = 2; rg.stroke();
   }
 }
