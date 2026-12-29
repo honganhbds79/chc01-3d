@@ -451,28 +451,28 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
   return {
     // Sàn & Tường (vân 2K + bump + roughness thật!)
     oakFloor: new THREE.MeshPhysicalMaterial({
-      map: oak.map, bumpMap: oak.bumpMap, bumpScale: 0.010,
-      roughnessMap: oak.roughnessMap, roughness: 0.85, metalness: 0.02,
-      clearcoat: 0.22, clearcoatRoughness: 0.34, envMapIntensity: 0.85,
+      map: oak.map, bumpMap: oak.bumpMap, bumpScale: 0.013,
+      roughnessMap: oak.roughnessMap, roughness: 0.82, metalness: 0.02,
+      clearcoat: 0.28, clearcoatRoughness: 0.30, envMapIntensity: 0.92,
     }),
     kitchenTile: new THREE.MeshPhysicalMaterial({
       map: marbleWarm.map, roughnessMap: marbleWarm.roughnessMap,
-      roughness: 0.42, metalness: 0.02, clearcoat: 0.45, clearcoatRoughness: 0.22, envMapIntensity: 0.95,
+      roughness: 0.38, metalness: 0.02, clearcoat: 0.54, clearcoatRoughness: 0.18, envMapIntensity: 1.02,
     }),
     bathTile: new THREE.MeshPhysicalMaterial({
-      map: bath.map, bumpMap: bath.bumpMap, bumpScale: 0.008,
-      roughnessMap: bath.roughnessMap, roughness: 0.65, metalness: 0.02,
-      clearcoat: 0.28, clearcoatRoughness: 0.30, envMapIntensity: 0.85,
+      map: bath.map, bumpMap: bath.bumpMap, bumpScale: 0.011,
+      roughnessMap: bath.roughnessMap, roughness: 0.62, metalness: 0.02,
+      clearcoat: 0.34, clearcoatRoughness: 0.26, envMapIntensity: 0.92,
     }),
     deckFloor: new THREE.MeshStandardMaterial({
-      map: deck.map, bumpMap: deck.bumpMap, bumpScale: 0.014, roughness: 0.68, metalness: 0.02,
+      map: deck.map, bumpMap: deck.bumpMap, bumpScale: 0.016, roughness: 0.65, metalness: 0.02,
     }),
     wallCream: new THREE.MeshStandardMaterial({
-      color: 0xe2d9cc, bumpMap: plasterBump, bumpScale: 0.005, roughness: 0.88, metalness: 0.0,
+      color: 0xe2d9cc, bumpMap: plasterBump, bumpScale: 0.007, roughness: 0.88, metalness: 0.0,
     }),
     wallPanel: new THREE.MeshStandardMaterial({
-      map: creamPanel.map, bumpMap: creamPanel.bumpMap, bumpScale: 0.010,
-      color: 0xe8e0d4, roughness: 0.80, metalness: 0.0,
+      map: creamPanel.map, bumpMap: creamPanel.bumpMap, bumpScale: 0.013,
+      color: 0xe8e0d4, roughness: 0.78, metalness: 0.0,
     }),
     skirtingMat: new THREE.MeshStandardMaterial({ color: 0xe6dfd4, roughness: 0.48, metalness: 0.02 }),
     wallCap: new THREE.MeshStandardMaterial({ color: 0x1b2328, roughness: 0.78, metalness: 0.08 }),
@@ -512,7 +512,7 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
     }),
     marbleTop: new THREE.MeshPhysicalMaterial({
       map: marbleWarm.map, roughnessMap: marbleWarm.roughnessMap,
-      roughness: 0.28, metalness: 0.02, clearcoat: 0.78, clearcoatRoughness: 0.12, envMapIntensity: 1.15,
+      roughness: 0.24, metalness: 0.02, clearcoat: 0.86, clearcoatRoughness: 0.10, envMapIntensity: 1.22,
     }),
     quartzBack: new THREE.MeshPhysicalMaterial({
       map: marbleCool.map, roughnessMap: marbleCool.roughnessMap,
@@ -530,7 +530,7 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
 
     // Vải vóc, Sofa, Giường, Gối (đều có bumpMap thớ vải!)
     sofaLinen: new THREE.MeshStandardMaterial({
-      map: linenCream.map, bumpMap: linenCream.bumpMap, bumpScale: 0.010, roughness: 0.90, metalness: 0.0,
+      map: linenCream.map, bumpMap: linenCream.bumpMap, bumpScale: 0.014, roughness: 0.90, metalness: 0.0,
     }),
     bedGrey: new THREE.MeshStandardMaterial({
       map: linenBedGrey.map, bumpMap: linenBedGrey.bumpMap, bumpScale: 0.010, roughness: 0.84, metalness: 0.0,
