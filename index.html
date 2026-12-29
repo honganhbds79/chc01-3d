@@ -3832,11 +3832,12 @@ function createDistrict(gl,pipeline,city,district){
      if(sf[i+4]<.9||(k!==5&&k!==7))continue;
      const x0=sf[i],z0=sf[i+2],x1=sf[i+11],z1=sf[i+13],x2=sf[i+22],z2=sf[i+24];
      const cx=(x0+x2)*.5,cz=(z0+z2)*.5;
-     if(cx>-380&&cx<260&&cz>400&&cz<890){
+     if(cx>-450&&cx<260&&cz>360&&cz<890){
        existing.push({x:cx,z:cz,r:hypot(x2-x0,z2-z0)*.52,k,w:hypot(x1-x0,z1-z0),d:hypot(x2-x1,z2-z1),c:(x1-x0)/(hypot(x1-x0,z1-z0)||1),s:(z1-z0)/(hypot(x1-x0,z1-z0)||1)});
      }
    }
    const villaLots=[district.lots[0]?.[92],district.lots[0]?.[85],district.lots[0]?.[88]].filter(Boolean);
+   const penLot=district.lots[0]?.[105]||null;
    const parkLots=[district.lots[3]?.[46],district.lots[3]?.[48]].filter(Boolean);
    const placed=[];
    const cR=R[0][0],sR=R[0][1];
@@ -3844,11 +3845,11 @@ function createDistrict(gl,pipeline,city,district){
    const clearOfPlaced=(x,z,pad)=>placed.every(v=>hypot(x-v.x,z-v.z)>pad);
    const villaWalls=[0xf6edd6,0xf2e6cc,0xf8f0dc,0xefe2c6];
 
-   // Reconstruct smooth continuous curved streets in B2.1 by chaining PDF-dash segments (gap < 13.5m, smooth tangent)
+   // Reconstruct smooth continuous curved streets across ENTIRE Lake B2.1 waterfront (west-central peninsula + east B2.1!)
    const localSegs=[];
    for(const seg of district.streets){
      const [x1,z1,x2,z2]=seg;
-     if(Math.max(x1,x2)<-220||Math.min(x1,x2)>145||Math.max(z1,z2)<430||Math.min(z1,z2)>780)continue;
+     if(Math.max(x1,x2)<-435||Math.min(x1,x2)>245||Math.max(z1,z2)<365||Math.min(z1,z2)>840)continue;
      const l=hypot(x2-x1,z2-z1);if(l<.5)continue;
      localSegs.push({x1,z1,x2,z2,dx:(x2-x1)/l,dz:(z2-z1)/l,used:false});
    }
@@ -3957,6 +3958,23 @@ function createDistrict(gl,pipeline,city,district){
        }
      }
    }
+   // Complete the central Lake B2.1 peninsula (inside red-box area x: [-310, -175], z: [465, 565]) with stately lakeside villas + scenic nose plaza!
+   const penPlaza=[-256,554];
+   const penCandidates=[
+     [-284,522],[-252,526],[-220,530],[-282,492],[-212,496],[-198,536],[-264,518]
+   ];
+   for(const [vx,vz] of penCandidates){
+     if(inPoly(vx,vz,lakePoly)||distPoly(vx,vz,lakePoly)<16.5)continue;
+     if(hypot(vx-penPlaza[0],vz-penPlaza[1])<18.5)continue;
+     if(!clearOfExisting(vx,vz,9.0)||!clearOfPlaced(vx,vz,16.5)||distToRoads(vx,vz)<8.5)continue;
+     const w=14.4+rand()*1.6,d=10.6+rand()*1.2;
+     let ok=true;
+     for(const [sx,sz] of [[-1,-1],[1,-1],[1,1],[-1,1]]){
+       const cx=vx+(cR*sx*w*.48-sR*sz*d*.48),cz=vz+(sR*sx*w*.48+cR*sz*d*.48);
+       if(inPoly(cx,cz,lakePoly)||distPoly(cx,cz,lakePoly)<11.5||distToRoads(cx,cz)<5.8){ok=false;break;}
+     }
+     if(ok)addVilla(vx,vz,cR,sR,w,d,10.6+rand()*.9);
+   }
 
    // Lush lakeside trees, shrubs, park benches, warm lamps, flowerbeds, 2 clear-sightline gazebos & strolling people along Hồ B2.1!
    const shorePts=[];
@@ -3983,6 +4001,33 @@ function createDistrict(gl,pipeline,city,district){
      shadow(sx,sz,w*.65,d*.65,c,s,.26);
    };
    const gazeboSpots=[];
+   // Scenic lakeside peninsula nose pavilion & circular garden lookout plaza!
+   if(!inPoly(penPlaza[0],penPlaza[1],lakePoly)&&distPoly(penPlaza[0],penPlaza[1],lakePoly)>14){
+     gazebo(penPlaza[0],penPlaza[1],cR,sR);
+     gazeboSpots.push(penPlaza);
+     flowerbed(penPlaza[0]-7.5,penPlaza[1]-3.0,3.8,2.0,cR,sR,0xe86b52);
+     flowerbed(penPlaza[0]+7.5,penPlaza[1]-2.0,3.8,2.0,cR,sR,0xf0b83a);
+     bench(penPlaza[0]-6.5,penPlaza[1]+5.2,cR,sR);
+     bench(penPlaza[0]+6.5,penPlaza[1]+5.2,cR,sR);
+     parkLamp(penPlaza[0]-8.2,penPlaza[1]+1.5);
+     parkLamp(penPlaza[0]+8.2,penPlaza[1]+1.5);
+     person(penPlaza[0]-3.2,penPlaza[1]+6.2,cR,sR,0xf4f2ec,0x2c343e);
+     person(penPlaza[0]-2.2,penPlaza[1]+6.5,cR,sR,0xc96248,0x3b4958);
+   }
+   // Extra lush peninsula park groves, sculpted hedges & flowerbeds framing existing & new villas on central peninsula
+   for(let px=-322;px<=-150;px+=13.5){
+     for(let pz=458;pz<=576;pz+=13.5){
+       const tx=px+(rand()-.5)*4.5,tz=pz+(rand()-.5)*4.5;
+       const nearGaz=gazeboSpots.some(([gx,gz])=>hypot(tx-gx,tz-gz)<11.0);
+       if(!nearGaz&&!inPoly(tx,tz,lakePoly)&&distPoly(tx,tz,lakePoly)>10.5&&clearOfExisting(tx,tz,7.8)&&clearOfPlaced(tx,tz,8.5)&&distToRoads(tx,tz)>6.8){
+         if(rand()>.36){
+           addLakeTree(tx,tz,2.0+rand()*1.3,4.5+rand()*2.3);
+         }else if(rand()>.48){
+           addShrub(tx,tz,2.4+rand()*1.4,.95+rand()*.45,1.4,cR,sR);
+         }
+       }
+     }
+   }
    shorePts.forEach((pt,idx)=>{
      const lx=pt.x+pt.nx*12.0,lz=pt.z+pt.nz*12.0;
      if(inPoly(lx,lz,lakePoly))return;
@@ -4193,7 +4238,118 @@ function createDistrict(gl,pipeline,city,district){
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
    canvas.width=canvas.height=1;
-   return {plane:surface(plane),tex,group:batch()};
+   // 2nd Dedicated High-Res 2048×2048 Canvas for Central & Western Lake B2.1 Peninsula (completely erases all blotchy dirt!)
+   const cxP=-262,czP=498,sizeP=330;
+   const penPlane=[];
+   const ptP=(u,v)=>[cxP+(u-.5)*sizeP,czP+(v-.5)*sizeP,u,v,0,0,5,0,0];
+   quad(penPlane,ptP(0,0),ptP(1,0),ptP(1,1),ptP(0,1));
+   const cP=document.createElement('canvas');cP.width=cP.height=2048;
+   const gP=cP.getContext('2d');gP.scale(cP.width/sizeP,cP.width/sizeP);gP.translate(sizeP*.5-cxP,sizeP*.5-czP);
+   const traceP=p=>{gP.beginPath();gP.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)gP.lineTo(p[j][0],p[j][1]);gP.closePath();};
+   // Multi-scale lush dappled peninsula park meadow grass
+   gP.fillStyle='#4e6f38';gP.fillRect(cxP-sizeP*.5,czP-sizeP*.5,sizeP,sizeP);
+   for(let i=0;i<260;i++){
+     const gx=cxP+(rand()-.5)*sizeP,gz=czP+(rand()-.5)*sizeP,gr=9+rand()*22;
+     const rg=gP.createRadialGradient(gx,gz,1,gx,gz,gr);
+     const tone=i%3===0?'rgba(52,82,36,.38)':i%3===1?'rgba(116,144,74,.28)':'rgba(64,96,44,.32)';
+     rg.addColorStop(0,tone);rg.addColorStop(1,'rgba(78,111,56,0)');
+     gP.fillStyle=rg;gP.beginPath();gP.arc(gx,gz,gr,0,2*pi);gP.fill();
+   }
+   for(let i=0;i<12000;i++){
+     const gx=cxP+(rand()-.5)*sizeP,gz=czP+(rand()-.5)*sizeP;
+     gP.fillStyle=i%3===0?'#36532630':i%3===1?'#7c9d5628':'#44633128';
+     gP.fillRect(gx,gz,1.6+rand()*4.2,1.6+rand()*4.2);
+   }
+   // Peninsula landscaped villa lot lawn contour
+   if(penLot){traceP(penLot);gP.fillStyle='#587a40';gP.fill();gP.strokeStyle='#d4cebe';gP.lineWidth=2.0;gP.stroke();}
+   // Smooth Bezier curved streets across the peninsula + connecting driveways to existing & new villas
+   gP.lineCap='round';gP.lineJoin='round';
+   for(const v of placed){
+     if(v.x>-105)continue;
+     const nr=nearestRoad(v.x,v.z);
+     if(nr.d<40){
+       gP.strokeStyle='#d4cdbd';gP.lineWidth=4.6;gP.beginPath();gP.moveTo(v.x,v.z);gP.lineTo(nr.x,nr.z);gP.stroke();
+       gP.strokeStyle='#c5beae';gP.lineWidth=3.4;gP.beginPath();gP.moveTo(v.x,v.z);gP.lineTo(nr.x,nr.z);gP.stroke();
+     }
+   }
+   const strokeRoadsP=(color,width,dash=null)=>{
+     gP.strokeStyle=color;gP.lineWidth=width;
+     if(dash)gP.setLineDash(dash);else gP.setLineDash([]);
+     for(const poly of roadPolys){
+       if(poly.length<2)continue;
+       gP.beginPath();gP.moveTo(poly[0][0],poly[0][1]);
+       if(poly.length===2)gP.lineTo(poly[1][0],poly[1][1]);
+       else{
+         for(let i=1;i<poly.length-1;i++){
+           gP.quadraticCurveTo(poly[i][0],poly[i][1],(poly[i][0]+poly[i+1][0])*.5,(poly[i][1]+poly[i+1][1])*.5);
+         }
+         gP.lineTo(poly[poly.length-1][0],poly[poly.length-1][1]);
+       }
+       gP.stroke();
+     }
+     gP.setLineDash([]);
+   };
+   strokeRoadsP('#d2cbba',12.2);
+   strokeRoadsP('#bbb4a3',9.2);
+   strokeRoadsP('#41464b',8.4);
+   strokeRoadsP('#ece2be78',.42,[5.5,5.0]);
+   // Curved pale-stone lakeside walking promenade wrapping seamlessly around the peninsula nose + circular gazebo terrace!
+   if(shorePts.length>2){
+     gP.beginPath();
+     const sp=shorePts.map(p=>[p.x+p.nx*8.5,p.z+p.nz*8.5]);
+     gP.moveTo(sp[0][0],sp[0][1]);
+     for(let i=1;i<sp.length-1;i++){
+       gP.quadraticCurveTo(sp[i][0],sp[i][1],(sp[i][0]+sp[i+1][0])*.5,(sp[i][1]+sp[i+1][1])*.5);
+     }
+     gP.lineTo(sp[sp.length-1][0],sp[sp.length-1][1]);
+     gP.strokeStyle='#e2dcd0';gP.lineWidth=4.2;gP.stroke();
+   }
+   // Circular pale-stone lookout plaza around the peninsula nose gazebo & garden path back to peninsula road
+   gP.fillStyle='#dfd9cb';gP.beginPath();gP.arc(penPlaza[0],penPlaza[1],11.2,0,2*pi);gP.fill();
+   gP.strokeStyle='#efe9dc';gP.lineWidth=1.8;gP.stroke();
+   gP.strokeStyle='#dfd9cb';gP.lineWidth=3.6;
+   gP.beginPath();gP.moveTo(penPlaza[0],penPlaza[1]);gP.lineTo(-248,510);gP.stroke();
+   // Crisp paved stone courtyards & soft directional ground drop-shadows for BOTH existing peninsula blocks & new villas!
+   for(const e of existing){
+     if(e.k===7&&e.x<-130&&e.x>-330&&e.z>460&&e.z<560){
+       gP.save();gP.translate(e.x,e.z);gP.rotate(atan(e.s,e.c));
+       gP.fillStyle='#dad3c4';gP.fillRect(-e.w*.5-2.6,-e.d*.5-2.6,e.w+5.2,e.d+5.2);
+       gP.fillStyle='#1f2c3244';gP.fillRect(-e.w*.5-3.4,-e.d*.5+1.4,e.w,e.d);
+       gP.restore();
+     }
+   }
+   for(const v of placed){
+     if(v.x>-105)continue;
+     gP.save();gP.translate(v.x,v.z);gP.rotate(atan(v.s,v.c));
+     gP.fillStyle='#dad3c4';gP.fillRect(-v.w*.5-1.8,-v.d*.5-1.8,v.w+3.6,v.d+3.6);
+     gP.fillStyle='#1f2c3244';gP.fillRect(-v.w*.5-3.0,-v.d*.5+1.2,v.w,v.d);
+     gP.restore();
+   }
+   // Soft dark tree canopy ambient shadows painted onto peninsula grass
+   for(const [tx,tz,tr] of treeSpots){
+     if(tx<-430||tx>-95||tz<330||tz>660)continue;
+     const rg=gP.createRadialGradient(tx-1.4,tz+.7,.5,tx-1.4,tz+.7,tr*1.65);
+     rg.addColorStop(0,'rgba(18,34,20,.34)');rg.addColorStop(1,'rgba(18,34,20,0)');
+     gP.fillStyle=rg;gP.beginPath();gP.arc(tx-1.4,tz+.7,tr*1.65,0,2*pi);gP.fill();
+   }
+   // Soft elliptical feather mask covering the entire peninsula + western bay while leaving northern shophouses & Lake B2.1 water clean!
+   gP.globalCompositeOperation='destination-in';
+   gP.save();gP.translate(cxP+6,czP+18);gP.scale(1.22,.74);
+   const maskP=gP.createRadialGradient(0,0,72,0,0,136);
+   maskP.addColorStop(0,'#fff');maskP.addColorStop(.72,'#fffe');maskP.addColorStop(1,'#fff0');
+   gP.fillStyle=maskP;gP.fillRect(-200,-200,400,400);
+   gP.restore();
+   gP.globalCompositeOperation='destination-out';
+   traceP(lakePoly);gP.fillStyle='#fff';gP.fill();
+   gP.lineWidth=8.5;gP.strokeStyle='#fff';gP.stroke();
+   const penTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,penTex);
+   gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,false);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,cP);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
+   cP.width=cP.height=1;
+
+   return {plane:surface(plane),tex,penPlane:surface(penPlane),penTex,group:batch()};
  }
  function facades(solid,glass){
    const array=a=>new Float32Array(a.buffer,a.byteOffset,a.byteLength/4);
@@ -4355,6 +4511,7 @@ function createDistrict(gl,pipeline,city,district){
     if(view.road){
        if(lakeside&&view.city3d&&!view.cut&&d<2400){
           const lf=Math.min(1,(2400-d)/850);
+          gl.bindTexture(gl.TEXTURE_2D,lakeside.penTex);flat(lakeside.penPlane,lf*.98);
           gl.bindTexture(gl.TEXTURE_2D,lakeside.tex);flat(lakeside.plane,lf*.98);
           if(d<1400)flat(lakeside.group.shadow,lf);
        }
