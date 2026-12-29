@@ -1031,7 +1031,7 @@ header #lighting:hover{border-color:#ffe3ad}
   </section>
 
   <section id="cover" aria-label="Thông tin nhanh">
-    <div class="cover-copy"><small id="cover-line">CHUNG CƯ B1.2</small><h1 id="cover-title">Tòa CHC01</h1><p>15 tầng nổi <i></i> 2 tầng hầm <i></i> 34 căn/tầng (476 căn T2–T15) <i></i> 8 thang máy</p></div>
+    <div class="cover-copy"><small id="cover-line">CHUNG CƯ B1.2</small><h1 id="cover-title">Tòa CHC01</h1><p>15 tầng nổi <i></i> 2 tầng hầm <i></i> 495 căn hộ <i></i> 8 thang máy</p></div>
     <div class="cover-copy" id="area-cover"><small>CHC01 &nbsp;·&nbsp; HÀ NỘI</small><h1>KĐT Thanh Hà</h1>
       <p id="area-key"><span>QL21C</span><span>Lê Trọng Tấn – Văn Khê</span><span>QL6</span></p>
     </div>
@@ -1048,8 +1048,8 @@ header #lighting:hover{border-color:#ffe3ad}
         <div class="info-box wide"><span>Dự án</span><b>Tòa CHC01 · Chung cư B1.2 Thanh Hà</b></div>
         <div class="info-box"><span>Quy mô</span><b>15 tầng nổi · 2 hầm (B1–B2)</b></div>
         <div class="info-box"><span>Khu đất</span><b>5.362 m²</b></div>
-        <div class="info-box"><span>Căn hộ (T2–T15)</span><b>476 căn (34/tầng)</b></div>
-        <div class="info-box"><span>Tầng 1 (Kiot / TMDV)</span><b>19 căn</b></div>
+        <div class="info-box"><span>Tổng số căn</span><b>495 căn</b></div>
+        <div class="info-box"><span>Phân bổ tầng</span><b>476 căn T2–T15 · 19 căn T1</b></div>
         <div class="info-box wide"><span>Thang máy</span><b>8 thang máy · 4 lõi</b></div>
       </div>
       <p class="sec-lbl">Khám phá nhanh</p>
@@ -2979,6 +2979,22 @@ function createTraffic(gl,pipeline,district){
    });
    route(dir>0?road:road.reverse(),13.7-k*1.62,66+k*6,true);
  }
+ // Live two-way boulevard traffic streaming past CHC01 -> HH01 -> B1.1 -> RIGHT UNDERNEATH the 6.5m QL21C overpass -> West of QL21C!
+ {
+   const blvdCenter=[
+     world([350,-41.5]),world([156,-41.5]),world([-60,-41.5]),world([-444,-41.5]),
+     [-435,-208],[-480,-217],[-535,-225],[-585,-232],[-635,-240],[-682,-248],[-745,-259],[-830,-274],[-945,-294]
+   ];
+   for(const dir of [-1,1]){
+     const lane=blvdCenter.map(([x,z],i)=>{
+       const a=blvdCenter[Math.max(0,i-1)],b=blvdCenter[Math.min(blvdCenter.length-1,i+1)];
+       const dx=b[0]-a[0],dz=b[1]-a[1],l=hypot(dx,dz)||1;
+       const off=dir*3.6;
+       return [x-dz*off/l,z+dx*off/l];
+     });
+     route(dir>0?lane:lane.reverse(),10.6,72,true);
+   }
+ }
  // A shared three-dimensional saloon, with a separate low-detail shell beyond street scale.
  function coach(detail){
    const vertices=[];
@@ -3047,8 +3063,9 @@ function createTraffic(gl,pipeline,district){
  uniform vec3 sunDir,eye;
  uniform float night,useShadows;
  out vec3 color;
- float bridgeY(vec2 xz){
-   if(xz.x<-735.||xz.x>-628.||xz.y<-376.||xz.y>-118.)return 0.;
+ float bridgeY(vec2 xz,vec2 dir){
+   // Lift ONLY North-South QL21C highway cars (|dir.y| > 0.68); East-West boulevard cars pass cleanly UNDERNEATH at y=0!
+   if(abs(dir.y)<.68||xz.x<-735.||xz.x>-628.||xz.y<-376.||xz.y>-118.)return 0.;
    float s=clamp((-120.-xz.y)/250.,0.,1.)*250.;
    float rise=6.55;
    if(s<68.)return rise*(.5-.5*cos(3.14159265*s/68.));
@@ -3058,7 +3075,7 @@ function createTraffic(gl,pipeline,district){
  void main(){
    vec2 a=pose.zw,b=vec2(-a.y,a.x);
    vec2 xz=pose.xy+(xyz.x*a+xyz.z*b)*(.68+.325*paint.a);
-   float by=bridgeY(pose.xy);
+   float by=bridgeY(pose.xy,a);
    vec3 p=vec3(xz.x,by+.17+xyz.y*paint.a,xz.y);
    vec3 n=vec3(norm.x*a.x+norm.z*b.x,norm.y,norm.x*a.y+norm.z*b.y);
    vec3 v=normalize(eye-p),r=reflect(-v,n);
@@ -3113,8 +3130,8 @@ function createTraffic(gl,pipeline,district){
  uniform vec3 sunDir;
  out vec2 q;flat out vec2 shade;flat out float lamp;
  const vec2 corners[6]=vec2[6](vec2(0,0),vec2(1,0),vec2(1,1),vec2(0,0),vec2(1,1),vec2(0,1));
- float bridgeY(vec2 xz){
-   if(xz.x<-735.||xz.x>-628.||xz.y<-376.||xz.y>-118.)return 0.;
+ float bridgeY(vec2 xz,vec2 dir){
+   if(abs(dir.y)<.68||xz.x<-735.||xz.x>-628.||xz.y<-376.||xz.y>-118.)return 0.;
    float s=clamp((-120.-xz.y)/250.,0.,1.)*250.;
    float rise=6.55;
    if(s<68.)return rise*(.5-.5*cos(3.14159265*s/68.));
@@ -3127,7 +3144,7 @@ function createTraffic(gl,pipeline,district){
    shade=-vec2(dot(a,sunDir.xz),dot(b,sunDir.xz))/max(.3,sunDir.y);
    q=lamp>0.?(v*2.-1.)*9.:mix(vec2(-6.,-5.),vec2(night>.0?14.:6.,5.),v);
    vec2 xy=pose.xy+q.x*a+q.y*b;
-   float by=lamp>0.?0.:bridgeY(pose.xy);
+   float by=lamp>0.?0.:bridgeY(pose.xy,a);
    gl_Position=vp*vec4(xy.x,by+.18,xy.y,1.);
  }`);
  // Camera-facing optical glow is depth-tested, so a car never shines through the tower.
@@ -3156,7 +3173,7 @@ function createTraffic(gl,pipeline,district){
    float radius=lamp?2.05:front?1.11:.94;
    if(!lamp)uv+=((front?2.31:-2.31)*a+side*.644*b)*(.68+.325*paint.a);
    float by=0.;
-   if(!lamp&&pose.x>=-735.&&pose.x<=-628.&&pose.y>=-376.&&pose.y<=-118.){
+   if(!lamp&&abs(a.y)>=.68&&pose.x>=-735.&&pose.x<=-628.&&pose.y>=-376.&&pose.y<=-118.){
      float bs=clamp((-120.-pose.y)/250.,0.,1.)*250.;
      by=bs<68.?6.55*(.5-.5*cos(3.14159265*bs/68.)):bs>182.?6.55*(.5-.5*cos(3.14159265*(250.-bs)/68.)):6.55;
    }
@@ -3225,7 +3242,7 @@ function createTraffic(gl,pipeline,district){
        const next=path[(l+(f>.5?1:-1)+path.length)%path.length],s=Math.abs(f-.5);
        let c=a.c+(next.c-a.c)*s,u=a.s+(next.s-a.s)*s;
        const len=hypot(c,u)||1;
-       add(w<(view.interacting?147:230)?near:far,x,z,c/len,u/len,car.r,car.g,car.b,car.h);
+       add(w<(view.interacting?115:225)?near:far,x,z,c/len,u/len,car.r,car.g,car.b,car.h);
      }
    }
    if(night>.01)for(const [x,z,h] of lamps){
@@ -3454,6 +3471,8 @@ function createDistrict(gl,pipeline,city,district){
    result=vec4(col,1.);
  }`;
  const objects=pipeline(shapeFrag,['vp','night','time','sunDir','leaves','viewer'],shapeVert);
+ const mobileTex=typeof matchMedia!=="undefined"&&matchMedia("(pointer:coarse)").matches;
+ const texRes=mobileTex?1024:2048,placeRes=mobileTex?1024:1536;
  const rects=[],features=[],trees=[],shadows=[];
  const cos=Math.cos,sin=Math.sin,atan=Math.atan2,pi=Math.PI,hypot=Math.hypot;
  let seed=13895;
@@ -4201,12 +4220,42 @@ function createDistrict(gl,pipeline,city,district){
      }
    }
 
-   // Crisp 2048×2048 feathered lakeside + HH02 courtyard canvas (smooth Bezier roads + villa driveways + tree shadows!)
+   // Lush Western Lakeside Central Park (Công viên Ven Hồ B2.1 phía Tây between Hồ B2.1 and 5 B2.1 HH02 towers!)
+   const westPlaza=[-516,612];
+   if(!inPoly(westPlaza[0],westPlaza[1],lakePoly)&&distPoly(westPlaza[0],westPlaza[1],lakePoly)>14){
+     gazebo(westPlaza[0],westPlaza[1],cR,sR);
+     flowerbed(westPlaza[0]-10.5,westPlaza[1]-5.5,4.2,2.2,cR,sR,0xe86b52);
+     flowerbed(westPlaza[0]+10.5,westPlaza[1]+5.5,4.2,2.2,cR,sR,0xf0b83a);
+     flowerbed(westPlaza[0]-9.0,westPlaza[1]+8.5,3.8,2.0,cR,sR,0xd86ba0);
+     bench(westPlaza[0]-7.5,westPlaza[1]+6.2,cR,sR);
+     bench(westPlaza[0]+7.5,westPlaza[1]-6.2,cR,sR);
+     bench(westPlaza[0]+1.0,westPlaza[1]+10.5,1,0);
+     parkLamp(westPlaza[0]-9.5,westPlaza[1]-1.0);
+     parkLamp(westPlaza[0]+9.5,westPlaza[1]+1.0);
+     person(westPlaza[0]-3.8,westPlaza[1]+8.2,cR,sR,0xf5f2ec,0x2c343e);
+     person(westPlaza[0]-2.7,westPlaza[1]+8.4,cR,sR,0x406c8e,0x3b4958);
+     person(westPlaza[0]+5.5,westPlaza[1]-7.8,cR,sR,0xd89c42,0x23282e);
+   }
+   for(let wx=-604;wx<=-432;wx+=17.5){
+     for(let wz=458;wz<=792;wz+=17.5){
+       const tx=wx+(rand()-.5)*6.5,tz=wz+(rand()-.5)*6.5;
+       if(hypot(tx-westPlaza[0],tz-westPlaza[1])<15.5)continue;
+       if(!inPoly(tx,tz,lakePoly)&&distPoly(tx,tz,lakePoly)>10.5&&clearOfExisting(tx,tz,9.5)&&distToRoads(tx,tz)>7.5){
+         if(rand()>.34){
+           addLakeTree(tx,tz,2.1+rand()*1.35,4.7+rand()*2.4);
+           if(rand()>.82)parkLamp(tx+3.4,tz-2.2);
+         }else if(rand()>.52){
+           addShrub(tx,tz,2.6+rand()*1.5,.95+rand()*.45,1.4,cR,sR);
+         }
+       }
+     }
+   }
+   // Crisp feathered lakeside + HH02 courtyard canvas (1024 on mobile/iPad for locked 60 FPS, 2048 on Desktop!)
    const cx=16,cz=638,size=470;
    const plane=[];
    const pt=(u,v)=>[cx+(u-.5)*size,cz+(v-.5)*size,u,v,0,0,5,0,0];
    quad(plane,pt(0,0),pt(1,0),pt(1,1),pt(0,1));
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=2048;
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=texRes;
    const g=canvas.getContext('2d');g.scale(canvas.width/size,canvas.width/size);g.translate(size*.5-cx,size*.5-cz);
    const tracePoly=p=>{g.beginPath();g.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)g.lineTo(p[j][0],p[j][1]);g.closePath();};
    // Rich multi-scale dappled park meadow grass
@@ -4337,7 +4386,7 @@ function createDistrict(gl,pipeline,city,district){
    const penPlane=[];
    const ptP=(u,v)=>[cxP+(u-.5)*sizeP,czP+(v-.5)*sizeP,u,v,0,0,5,0,0];
    quad(penPlane,ptP(0,0),ptP(1,0),ptP(1,1),ptP(0,1));
-   const cP=document.createElement('canvas');cP.width=cP.height=2048;
+   const cP=document.createElement('canvas');cP.width=cP.height=texRes;
    const gP=cP.getContext('2d');gP.scale(cP.width/sizeP,cP.width/sizeP);gP.translate(sizeP*.5-cxP,sizeP*.5-czP);
    const traceP=p=>{gP.beginPath();gP.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)gP.lineTo(p[j][0],p[j][1]);gP.closePath();};
    // Multi-scale lush dappled peninsula park meadow grass
@@ -4746,7 +4795,7 @@ function createDistrict(gl,pipeline,city,district){
    const ovPlane=[];
    const ptO=(u,v)=>[cxO+(u-.5)*sizeO,czO+(v-.5)*sizeO,u,v,0,0,5,0,0];
    quad(ovPlane,ptO(0,0),ptO(1,0),ptO(1,1),ptO(0,1));
-   const cO=document.createElement('canvas');cO.width=cO.height=2048;
+   const cO=document.createElement('canvas');cO.width=cO.height=texRes;
    const gO=cO.getContext('2d');gO.scale(cO.width/sizeO,cO.width/sizeO);gO.translate(sizeO*.5-cxO,sizeO*.5-czO);
    const traceO=p=>{gO.beginPath();gO.moveTo(p[0][0],p[0][1]);for(let j=1;j<p.length;j++)gO.lineTo(p[j][0],p[j][1]);gO.closePath();};
    // Rich multi-scale dappled Hanoi park meadow & landscaped green fields
@@ -4871,7 +4920,7 @@ function createDistrict(gl,pipeline,city,district){
    const plane=[];
    const pt=(u,v)=>[cx+(u-.5)*size,cz+(v-.5)*size,u,v,0,0,5,0,0];
    quad(plane,pt(0,0),pt(1,0),pt(1,1),pt(0,1));zone.plane=surface(plane);
-   const canvas=document.createElement('canvas');canvas.width=canvas.height=1536;
+   const canvas=document.createElement('canvas');canvas.width=canvas.height=placeRes;
    const g=canvas.getContext('2d');g.scale(canvas.width/size,canvas.width/size);g.translate(size/2-cx,size/2-cz);
    // Rich multi-scale dappled park meadow grass (replaces flat khaki/cartoon-blue lots!)
    g.fillStyle=urban?'#51723b':'#5c7744';g.fillRect(cx-570,cz-570,size,size);
@@ -4898,10 +4947,24 @@ function createDistrict(gl,pipeline,city,district){
       g.fillRect(x,z,rand()*4+2,rand()*4+2);
    }
    // Clean travertine architectural podium plazas beneath the aligned B1.3 HH03 (3 towers) & B2.1 HH02 (5 towers)
+   // PLUS lush Western Lakeside Central Park curved walking loops & circular waterfront fountain plaza at (-516, 612)!
    if(urban){
      g.fillStyle='#d5cfc1';g.strokeStyle='#e5dfd2';g.lineWidth=2.5;
      g.beginPath();g.roundRect(-706,246,192,102,12);g.fill();g.stroke();
      g.beginPath();g.roundRect(-702,515,82,445,12);g.fill();g.stroke();
+     // Western Lake B2.1 Park lush emerald lawn + curved pale-stone strolling loops + central fountain plaza
+     g.fillStyle='#4a6f36';
+     g.beginPath();g.roundRect(-614,442,202,366,24);g.fill();
+     g.strokeStyle='#ded8ca';g.lineWidth=4.2;g.lineCap='round';g.lineJoin='round';
+     g.beginPath();
+     g.moveTo(-592,468);g.quadraticCurveTo(-505,465,-452,535);g.quadraticCurveTo(-422,612,-460,710);
+     g.quadraticCurveTo(-518,790,-592,768);g.quadraticCurveTo(-604,615,-592,468);g.stroke();
+     g.beginPath();g.moveTo(-595,612);g.lineTo(-435,612);g.stroke();
+     g.beginPath();g.moveTo(-516,466);g.lineTo(-516,775);g.stroke();
+     g.fillStyle='#e2dcd0';g.beginPath();g.arc(-516,612,18,0,2*pi);g.fill();
+     g.strokeStyle='#f1ece0';g.lineWidth=2.2;g.stroke();
+     g.fillStyle='#3b7a80';g.beginPath();g.arc(-516,612,8.5,0,2*pi);g.fill();
+     g.strokeStyle='#e8e2d6';g.lineWidth=1.8;g.stroke();
    }
    for(const [x,z,c,s,w,d,h] of data.houses){
       g.save();g.translate(x,z);g.rotate(atan(s,c));
@@ -4976,11 +5039,12 @@ function createDistrict(gl,pipeline,city,district){
        flat(site,Math.min(.94,(d-770)/1500));
     }else gl.bindTexture(gl.TEXTURE_2D,city.leafTex);
     if(view.road){
+       const fastTouch=mobileTex&&view.interacting;
        if(lakeside&&view.city3d&&!view.cut&&d<2400){
           const lf=Math.min(1,(2400-d)/850);
           gl.bindTexture(gl.TEXTURE_2D,lakeside.penTex);flat(lakeside.penPlane,lf*.98);
           gl.bindTexture(gl.TEXTURE_2D,lakeside.tex);flat(lakeside.plane,lf*.98);
-          if(d<1400)flat(lakeside.group.shadow,lf);
+          if(d<1400&&!fastTouch)flat(lakeside.group.shadow,lf);
        }
        if(overpass&&view.city3d&&!view.cut&&d<2600){
           const of=Math.min(1,(2600-d)/900);
@@ -4989,18 +5053,18 @@ function createDistrict(gl,pipeline,city,district){
        visiblePlaces(view,(q,f)=>{
           if(!q.group)makePlace(q);
           gl.bindTexture(gl.TEXTURE_2D,q.canvas);flat(q.plane,f*.98);
-          if(d<1200)flat(q.group.shadow,f);
+          if(d<1200&&!fastTouch)flat(q.group.shadow,f);
        });
        if(overpass&&view.city3d&&!view.cut&&d<2600){
           const of=Math.min(1,(2600-d)/900);
           flat(overpass.road,of);
-          if(d<1550)flat(overpass.group.shadow,of);
+          if(d<1550&&!fastTouch)flat(overpass.group.shadow,of);
        }
        groups(view,(g,close)=>{
           flat(g.road,g===near?Math.min(1,(2800-d)/1500):Math.min(1,(19800-d)/2700));
-          if(close&&view.city3d&&!view.cut)flat(g.shadow);
+          if(close&&view.city3d&&!view.cut&&!fastTouch)flat(g.shadow);
        });
-       if(streetDetail&&view.city3d&&!view.cut&&d<540)flat(streetDetail.shadow,Math.min(1,(540-d)/140));
+       if(streetDetail&&view.city3d&&!view.cut&&d<540&&!fastTouch)flat(streetDetail.shadow,Math.min(1,(540-d)/140));
        if(overview&&view.district==="urban"&&d>1800)for(const form of channels)flat(form,Math.min(.94,(d-1800)/3100),scale*.93);
     }
     if(mapMode&&view.district!=="le"&&view.district!=="ql"&&view.district!=="near")flat(outlines[view.border||0],Math.min(1,(d-125)/145),scale);
@@ -5022,7 +5086,7 @@ function createDistrict(gl,pipeline,city,district){
     if(d<1050&&hypot(view.target[0],view.target[2])<760+d){
        draw(decor);if(opaque)draw(skyline);
     }
-    if(streetDetail&&view.city3d&&!view.cut&&d<540&&hypot(view.target[0],view.target[2])<480+d){
+    if(streetDetail&&view.city3d&&!view.cut&&!(mobileTex&&view.interacting)&&d<540&&hypot(view.target[0],view.target[2])<480+d){
        draw(streetDetail.body);draw(streetDetail.leaf,18);
     }
  }
@@ -5701,9 +5765,9 @@ void main(){
  c=mix(c,field,grass*yard*.38*(1.-float(cream)))+.048*grain*detail*yard*grass;
  c*=mix(vec3(1.),vec3(.28,.48,.60),night);
  c*=mix(vec3(1.),vec3(1.10,.95,.82),golden);
- float haze=smoothstep(900.,6200.,length(position.xz))*(1.-smoothstep(1800.,3800.,length(mapEye.xz)));
- c=mix(c,mix(vec3(.88,.93,.98),vec3(.19,.228,.308),night),haze*.44);
- c=mix(c,vec3(.92,.66,.48),haze*golden*.30);
+ float haze=smoothstep(820.,5400.,length(position.xz))*(1.-smoothstep(1800.,3900.,length(mapEye.xz)));
+ c=mix(c,mix(vec3(.89,.94,.985),vec3(.18,.225,.308),night),haze*.52);
+ c=mix(c,vec3(.92,.66,.48),haze*golden*.34);
  float alpha=1.;
  if(outer==1){alpha=1.-smoothstep(32000.,45000.,length(position.xz));}
  else {
@@ -6054,27 +6118,27 @@ function createResolution(touch) {
   return function(width, height, moving, now) {
     const w = Math.max(1,width), h = Math.max(1,height), area=w*h;
     const mobile = touch || w < 716, compact=mobile && Math.min(w,h)<600;
-    const cap = (limited ? 2.25 : compact ? 2.85 : mobile ? 4.0 : 7.6)*1e6;
+    const cap = (limited ? 1.85 : compact ? 2.25 : mobile ? 2.65 : 7.6)*1e6;
     const maxRatio=Math.min(Math.sqrt(cap/area),4096/Math.max(w,h),
-      Math.max(1.5,Math.min(devicePixelRatio||1,compact?2.65:2)));
+      Math.max(1.5,Math.min(devicePixelRatio||1,compact?2.25:2)));
     if(moving) {
       const elapsed=now-previous;
       if(previous && elapsed>0 && elapsed<500) {
-        cost = .80*cost + .20*Math.min(elapsed/16.67,3.5);
-        busy = cost>1.34 ? busy+1 : 0;
-        fast = cost<1.08 ? fast+1 : 0;
-        if(busy>=4 && penalty<3 && now-lastChange>245) {
+        cost = .76*cost + .24*Math.min(elapsed/16.67,3.5);
+        busy = cost>1.24 ? busy+1 : 0;
+        fast = cost<1.06 ? fast+1 : 0;
+        if(busy>=2 && penalty<3 && now-lastChange>180) {
           penalty++;busy=fast=0;lastChange=now;
-        } else if(fast>78 && penalty>0 && now-lastChange>1400) {
+        } else if(fast>72 && penalty>0 && now-lastChange>1200) {
           penalty--;busy=fast=0;lastChange=now;
         }
       } else {cost=1;busy=fast=0;}
-      previous=now;until=now+210;
+      previous=now;until=now+155;
     } else previous=0;
     if(now>=until) return maxRatio;
-    const budget=(limited?.89:compact?1.12:mobile?1.64:3.3)*1e6;
-    const base=Math.min(maxRatio,Math.sqrt(budget/area),compact?1.9:mobile?1.40:1.65);
-    return Math.min(maxRatio, Math.max(Math.min(mobile?.86:1,base),base*[1,.84,.71,.6][penalty]));
+    const budget=(limited?.72:compact?.86:mobile?1.02:3.3)*1e6;
+    const base=Math.min(maxRatio,Math.sqrt(budget/area),compact?1.55:mobile?1.18:1.65);
+    return Math.min(maxRatio, Math.max(Math.min(mobile?.78:1,base),base*[1,.84,.72,.62][penalty]));
   };
 }
 
@@ -6086,7 +6150,8 @@ function createView(canvas,modelData,ground,roofMeta){
   let assetVersion=0;
   const onAssetReady=()=>{assetVersion++;roofMeta?.onAssetReady?.()};
   const resolution=createResolution(isMobile);
-  const useAA=true;
+  // High-DPI Retina phones/iPads already run at 1.6-2.25x native pixels: skipping 4x MSAA on touch GPUs doubles drag FPS with zero sharpness loss!
+  const useAA=!isMobile;
   const gl=canvas.getContext("webgl2",{antialias:useAA,alpha:false,depth:true,powerPreference:"high-performance"});
   if(!gl)throw Error("Trình duyệt này chưa bật WebGL 2.");
   const anisoExt=gl.getExtension("EXT_texture_filter_anisotropic");
@@ -10774,9 +10839,14 @@ function showPhotoCredits(){
   const note=document.createElement("span");note.textContent="Ảnh lấy từ Wikimedia Commons, đã cắt và ghép vào khung nhãn (nhãn giữ cùng giấy phép của ảnh).";
   box.append(note);$("credit").append(box);
 }
+function clearLabelGuides(){
+  const g=$("label-guides");
+  if(g&&g.width&&g.height)g.getContext("2d")?.clearRect(0,0,g.width,g.height);
+}
 function updateLabels(){
   showSpot();
   labels=[];labelHost.replaceChildren();
+  clearLabelGuides();
   state.poiAnchors=[];
   if(panel==="location"){
     const thumb=new Image();thumb.src=data.projectLabel;thumb.alt="";
@@ -11036,11 +11106,11 @@ function attachInput(){
     if(tour)tour.walking=0;
     const tapped=!isDragging&&e.type==="pointerup"&&e.button===0&&e.currentTarget===canvas;
     if(!fingers.size && !tour && !ar360 && desired?.drag){
-      // Let a flick coast a short distance. A slow drag, hold or cancelled gesture stops in place.
-      const momentum=motion||e.type!=="pointerup"?0:Math.max(0,1-(e.timeStamp-sampled)/78)*100;
-      desired.heading+=clamp(vel.h*momentum,-.38,.38);
-      desired.pitch=clamp(desired.pitch+clamp(vel.p*momentum,-.19,.19),.13,1.558);
-      desired.release=momentum&&Math.abs(vel.h)+Math.abs(vel.p)>.0002;
+      // Silky Apple-Maps-grade touch flick glide; slow drag/hold stops cleanly in place.
+      const momentum=motion||e.type!=="pointerup"?0:Math.max(0,1-(e.timeStamp-sampled)/92)*165;
+      desired.heading+=clamp(vel.h*momentum,-.68,.68);
+      desired.pitch=clamp(desired.pitch+clamp(vel.p*momentum,-.26,.26),.13,1.558);
+      desired.release=momentum&&Math.abs(vel.h)+Math.abs(vel.p)>.00018;
       stopVel();
     }
     if(motion||e.type==="pointercancel")stopVel();
@@ -11365,10 +11435,11 @@ async function init(){
       prevFrame=now;
       const coasting=ar360&&!motion&&!fingers.size&&(Math.abs(vel.arAz)>.008||Math.abs(vel.arPitch)>.008);
       const arMoving=Boolean(ar360&&(Math.abs(((ar360.tAz-ar360.az+540)%360)-180)>.02||Math.abs(ar360.tPitch-ar360.pitch)>.02||Math.abs(ar360.tFov-ar360.fov)>.02));
+      if(tdcbOpen){last=now;requestAnimationFrame(frame);return;}
       const presenting=showroom.tick(now);
       const active=Boolean(presenting||tour||redraw||desired||arMoving||coasting||playing||fingers.size>0||(now-lastMove<450));
       const animateLighting=(state.dark||state.road&&state.city3d)&&!motion&&!tour&&!ar360&&!state.cut&&!state.roofPlan&&state.distance<1470;
-      const step=active?0:animateLighting?(state.distance>850?63:32):(isTouch||phone.matches?250:125);
+      const step=active?0:animateLighting?(state.distance>850?63:(isTouch?45:32)):(isTouch||phone.matches?250:125);
       if(active||now-last>=step){                               // follow display refresh while active, coast at low power while idle
         last=now;redraw=false;
         if(coasting&&!motion){
@@ -11392,7 +11463,7 @@ async function init(){
           }
         }
         if(desired){
-          const a=motion?1:desired.fly?areaEase(desired.fly,now):1-Math.exp(-dt/(desired.drag?(fingers.size?.038:desired.release?.125:.046):.104));
+          const a=motion?1:desired.fly?areaEase(desired.fly,now):1-Math.exp(-dt/(desired.drag?(fingers.size?.026:desired.release?.175:.042):.104));
           for(const k of ["distance","heading","pitch"])state[k]+=(desired[k]-state[k])*a;
           state.target=state.target.map((v,i)=>v+(desired.target[i]-v)*a);
           if(Math.abs(desired.distance-state.distance)<Math.min(.08,state.distance*.0005)&&Math.abs(desired.heading-state.heading)<.001&&
@@ -11426,7 +11497,7 @@ async function init(){
           $("sun-hour").value=next>19?5:next;paintSun();
         }
         // ground pulses follow the same height band as the cards
-        const seen=state.poiAnchors?.filter(a=>a[2]||inViewBand(a[3],state.distance));
+        const seen=panel==="location"&&!state.district?state.poiAnchors?.filter(a=>a[2]||inViewBand(a[3],state.distance)):null;
         // street names are painted on the map itself (see the renderer), so the tower can stand in front of them
         const streetNames=state.road&&!state.district&&(panel==="overview"||panel==="location")&&
                           state.pitch>.22&&state.distance>=115&&state.distance<=(panel==="overview"?925:1600)
@@ -11434,10 +11505,11 @@ async function init(){
         const walk=tourFrame(now);
         const arView=walk?null:ar360;
         const movingNow=Boolean(presenting||isDragging||coasting||desired||arMoving||playing||walk&&(tour?.walking||tour?.playing&&!tour?.free||tour?.push)||reframing);
-        view.render({...state,cacheScene:!motion&&panel==="overview"&&!movingNow&&!active&&!state.district&&!state.sun,showRadii:panel==="location",interacting:movingNow,roofPlan:state.roofPlan&&panel!=="amenities",poiAnchors:walk||arView?null:seen,streetNames:walk||arView?null:streetNames,distance:state.distance*framing,tour:walk,ar360:arView},time);
+        view.render({...state,cacheScene:!motion&&panel==="overview"&&!movingNow&&!active&&!state.district&&!state.sun,showRadii:panel==="location"&&!state.district,interacting:movingNow,roofPlan:state.roofPlan&&panel!=="amenities",poiAnchors:walk||arView?null:seen,streetNames:walk||arView?null:streetNames,distance:state.distance*framing,tour:walk,ar360:arView},time);
         updateMeshes(movingNow,framing);
         placeGroundTags();paintDistrictPins();drawAreaHud();
-        if(!walk&&!arView&&panel!=="floors"&&labels.length)locateLabels(state.distance,time);
+        if(!walk&&!arView&&!state.district&&panel!=="floors"&&labels.length)locateLabels(state.distance,time);
+        else clearLabelGuides();
       }
       requestAnimationFrame(frame);
     }
