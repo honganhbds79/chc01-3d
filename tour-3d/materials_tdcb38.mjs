@@ -53,10 +53,10 @@ function createOakTextures() {
   const [bc, bg] = makeCanvas(W, H);
   const [rc, rg] = makeCanvas(W, H);
   const rnd = mulberry32(42);
-  const rows = 14;
+  const rows = 16;
   const rowH = H / rows;
   const tones = [
-    [194, 146, 102], [182, 134, 92], [202, 155, 110], [174, 126, 85], [189, 141, 98], [198, 150, 105]
+    [190, 150, 113], [182, 143, 104], [198, 158, 116], [176, 134, 97], [188, 146, 110], [194, 151, 111]
   ];
 
   dg.fillStyle = '#4c3420'; dg.fillRect(0, 0, W, H);
@@ -67,7 +67,7 @@ function createOakTextures() {
     const y0 = r * rowH;
     let x = -rnd() * 580;
     while (x < W) {
-      const pw = 520 + rnd() * 440;
+      const pw = 640 + rnd() * 540;
       const base = tones[Math.floor(rnd() * tones.length)];
       const sx = Math.max(0, x + 2.5);
       const ex = Math.min(W, x + pw - 2.5);
@@ -83,7 +83,7 @@ function createOakTextures() {
         bg.fillStyle = '#dcdcdc';
         bg.fillRect(sx, y0 + 2.5, ex - sx, rowH - 5);
 
-        const roughVal = Math.round(78 + rnd() * 34); // satin 0.30..0.44
+        const roughVal = Math.round(110 + rnd() * 35);
         rg.fillStyle = `rgb(${roughVal},${roughVal},${roughVal})`;
         rg.fillRect(sx, y0 + 2.5, ex - sx, rowH - 5);
 
@@ -94,14 +94,14 @@ function createOakTextures() {
         dg.fillRect(sx, y0 + rowH - 4.5, ex - sx, 2.5);
 
         // Vân gỗ sồi uốn lượn tự nhiên + mắt gỗ nhỏ tinh tế
-        for (let g = 0; g < 26; g++) {
+        for (let g = 0; g < 39; g++) {
           const gy = y0 + 5 + rnd() * (rowH - 10);
           const alpha = 0.045 + rnd() * 0.105;
           dg.strokeStyle = rnd() > 0.38 ? `rgba(92,56,28,${alpha})` : `rgba(240,206,166,${alpha * 0.72})`;
           dg.lineWidth = 0.9 + rnd() * 2.4;
           dg.beginPath();
           dg.moveTo(sx, gy);
-          const midY = gy + (rnd() - 0.5) * 9;
+          const midY = gy + (rnd() - 0.5) * 12;
           dg.quadraticCurveTo((sx + ex) * 0.5, midY, ex, gy + (rnd() - 0.5) * 4);
           dg.stroke();
 
@@ -113,16 +113,23 @@ function createOakTextures() {
           const kx = sx + 40 + rnd() * Math.max(10, ex - sx - 80);
           const ky = y0 + 18 + rnd() * (rowH - 36);
           dg.fillStyle = 'rgba(104,68,36,0.26)';
-          dg.beginPath(); dg.ellipse(kx, ky, 14 + rnd() * 14, 4 + rnd() * 4, 0, 0, Math.PI * 2); dg.fill();
+          dg.save(); dg.beginPath(); dg.rect(sx, y0+3,ex-sx,rowH-6); dg.clip();
+          dg.beginPath(); dg.ellipse(kx,ky,9+rnd()*12,3+rnd()*3.6,0,0,Math.PI*2); dg.fill();
+          for(let j=1;j<=6;j++){
+            dg.strokeStyle='rgba(95,63,42,'+(.11-.012*j)+')';
+            dg.lineWidth=1.35;dg.beginPath();
+            dg.ellipse(kx+8*j,ky,19+j*12,4+j*2.45,.024*Math.sin(j),0,Math.PI*2);dg.stroke();
+          }
+          dg.restore();
         }
       }
       x += pw;
     }
   }
   return {
-    map: toTex(dc, { repeatX: 2.8, repeatY: 2.2, srgb: true }),
-    bumpMap: toTex(bc, { repeatX: 2.8, repeatY: 2.2, srgb: false }),
-    roughnessMap: toTex(rc, { repeatX: 2.8, repeatY: 2.2, srgb: false }),
+    map: toTex(dc, { repeatX: 1.32, repeatY: 1.14, srgb: true }),
+    bumpMap: toTex(bc, { repeatX: 1.32, repeatY: 1.14, srgb: false }),
+    roughnessMap: toTex(rc, { repeatX: 1.32, repeatY: 1.14, srgb: false }),
   };
 }
 
@@ -134,7 +141,7 @@ function createMarbleTextures(warm = true) {
   const rnd = mulberry32(warm ? 108 : 219);
   dg.fillStyle = warm ? '#f6f3ee' : '#efefeb';
   dg.fillRect(0, 0, W, H);
-  rg.fillStyle = '#262626';
+  rg.fillStyle = '#696969';
   rg.fillRect(0, 0, W, H);
 
   for (let i = 0; i < 32; i++) {
@@ -144,11 +151,11 @@ function createMarbleTextures(warm = true) {
     gr.addColorStop(1, 'rgba(246,243,238,0)');
     dg.fillStyle = gr; dg.fillRect(0, 0, W, H);
   }
-  for (let v = 0; v < 28; v++) {
+  for (let v = 0; v < 19; v++) {
     let x = rnd() * W, y = rnd() * H;
     let ang = rnd() * Math.PI * 2;
     const isGold = warm && v % 4 === 0;
-    const wMain = 1.2 + rnd() * 4.0;
+    const wMain = .84 + rnd()*3.2;
     // Vân chính + bóng mờ vân đá tự nhiên
     dg.beginPath(); dg.moveTo(x, y);
     rg.beginPath(); rg.moveTo(x, y);
@@ -160,8 +167,10 @@ function createMarbleTextures(warm = true) {
       rg.lineTo(x, y);
     }
     dg.strokeStyle = isGold ? 'rgba(198,170,118,0.24)' : `rgba(136,134,130,${0.12 + rnd() * 0.20})`;
-    dg.lineWidth = wMain;
-    dg.stroke();
+    dg.lineJoin='round';
+    dg.globalAlpha=.23;dg.lineWidth=wMain*5;dg.stroke();
+    dg.globalAlpha=.75;dg.lineWidth=wMain;dg.stroke();
+    dg.globalAlpha=1;
     rg.strokeStyle = 'rgba(72,72,72,0.4)';
     rg.lineWidth = wMain * 1.4;
     rg.stroke();
@@ -276,6 +285,14 @@ function createFabricTextures(baseHex, weaveHex, repeat = 6) {
     bg.fillStyle = x % 8 === 0 ? 'rgba(180,180,180,0.5)' : 'rgba(90,90,90,0.5)';
     bg.fillRect(x, 0, 2, H);
   }
+  // Faint slubs break up the regular weave. Baked once on material creation.
+  dg.fillStyle=weaveHex;
+  for(let n=0;n<170;n++){
+    const x=rnd()*W,y=rnd()*H;
+    dg.globalAlpha=.026+.055*rnd();
+    dg.fillRect(x,y,1+rnd()*2,6+rnd()*62);
+    dg.fillRect(y,x,7+rnd()*43,1.5);
+  }
   dg.globalAlpha = 1;
   return {
     map: toTex(dc, { repeatX: repeat, repeatY: repeat, srgb: true }),
@@ -330,6 +347,46 @@ function createDeckTextures() {
 }
 
 // 9. Tranh canvas trừu tượng TDCB38 (1536x1536 sắc nét như in thật)
+// Rice paper, mineral pigments and a fine grain, baked as framed prints.
+function landscapePrint(scene){
+  const W=1024,H=768,[paper,g]=makeCanvas(W,H),rand=mulberry32(7649+scene*8755);
+  const ink=scene===0?['#b8c3bd','#97afa9','#798f86','#455f5c','#273e38']:
+    scene===1?['#e1c6a1','#ce9e78','#987766','#65645d','#313f42']:['#b5c8ca','#93aaa9','#657e84','#3c5359','#2b4041'];
+  const sky=g.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#e6e1d4');sky.addColorStop(.53,'#fff4db');sky.addColorStop(1,'#9eafa6');
+  g.fillStyle=sky;g.fillRect(0,0,W,H);
+  const sx=scene===0?685:scene===1?310:590,sy=scene===0?232:254;
+  g.fillStyle=scene===1?'#e7ac67':'#d69b5a';g.beginPath();g.arc(sx,sy,scene===0?65:83,0,7);g.fill();
+  function range(j){
+    const off=rand()*6.28,signed=(j%2?1:-1);
+    const base=H*(.38+.076*j);
+    const path=new Path2D();path.moveTo(0,520);
+    let shift=0;
+    for(let x=0;x<=W;x+=2){
+      shift=shift*.953+(rand()-.5)*6;
+      const y=base+Math.sin(x*.008+off)*58+Math.cos(.023*x+2*off)*15+Math.sin(.041*x+off)*7+shift+signed*(x-512)*(.083+.018*j);
+      path.lineTo(x,Math.min(518,y));
+    }
+    path.lineTo(W,520);path.closePath();
+    const haze=g.createLinearGradient(0,base-45,0,526);
+    haze.addColorStop(0,ink[j]);haze.addColorStop(1,j===4?ink[2]:'#d9d5bf');
+    g.fillStyle=haze;g.fill(path);
+    g.save();g.globalAlpha=.23;g.translate(0,911);g.scale(1,-.75);g.fillStyle=ink[j];g.fill(path);g.restore();
+  }
+  for(let i=0;i<5;i++)range(i);
+  for(let i=0;i<1750;i++){
+    const x=rand()*W,y=519+rand()*249;
+    g.fillStyle=Math.abs(x-sx)<52+rand()*64?'#ffdc96':rand()<.6?'#fcf6e0':ink[3];g.globalAlpha=rand()*.52;
+    g.fillRect(x,y,2+65*rand(),.3+2.4*rand());
+  }
+  g.globalAlpha=.82;g.strokeStyle='#324641';g.lineWidth=2.8;
+  for(let i=0;i<7;i++){let x=W-sx+rand()*156-62,y=108+rand()*80,n=5+rand()*10;
+    g.beginPath();g.moveTo(x-n,y);g.quadraticCurveTo(x-n*.6,y-3,x,y+4);g.quadraticCurveTo(x+n*.7,y-4,x+n,y-2);g.stroke()}
+  g.fillStyle='#493d26';
+  for(let i=0;i<19000;i++){g.globalAlpha=rand()*.12;g.fillRect(rand()*W,rand()*H,.52+rand()*3,1.6)}
+  g.globalAlpha=1;g.lineWidth=78;g.strokeStyle='#e7e1d3';g.strokeRect(0,0,W,H);
+  return toTex(paper,{clamp:true});
+}
+
 function createArtTDCB38() {
   const W = 1536, H = 1536;
   const [c, g] = makeCanvas(W, H);
@@ -416,63 +473,74 @@ function createTvAmbientTex() {
 function createContactShadowTex() {
   const W = 256, H = 256;
   const [c, g] = makeCanvas(W, H);
-  const gr = g.createRadialGradient(W * 0.5, H * 0.5, 18, W * 0.5, H * 0.5, W * 0.5);
-  gr.addColorStop(0, 'rgba(18, 12, 6, 0.58)');
-  gr.addColorStop(0.55, 'rgba(18, 12, 6, 0.28)');
-  gr.addColorStop(0.85, 'rgba(18, 12, 6, 0.06)');
-  gr.addColorStop(1, 'rgba(18, 12, 6, 0)');
-  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  // Soft rectangular falloff follows the furniture footprint, including its corners.
+  for(let i=0;i<26;i++){
+    const f=i/25,k=2+f*W*.213,w=W-2*k,r=Math.min(w*.49,46-f*24);
+    g.fillStyle='rgba(31,21,16,'+(.018+.046*Math.sin(f*Math.PI))+')';
+    g.beginPath();g.moveTo(k+r,k);g.arcTo(W-k,k,W-k,H-k,r);g.arcTo(W-k,H-k,k,H-k,r);
+    g.arcTo(k,H-k,k,k,r);g.arcTo(k,k,W-k,k,r);g.closePath();g.fill();
+  }
   return toTex(c, { repeatX: 1, repeatY: 1, srgb: false, clamp: true });
 }
 
 export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) {
-  // ALWAYS keep FULL 2K PBR wood, Calacatta marble, Travertine tile & linen textures + 16x Anisotropy on ALL devices!
-  _TEX_SCALE = 1.0;
-  _MAX_ANISO = Math.min(maxAniso, 16);
+  _TEX_SCALE = isMobile ? 0.5 : 1.0;
+  _MAX_ANISO = Math.min(maxAniso, isMobile ? 4 : 16);
   const oak = createOakTextures();
   const bath = createBathTileTextures();
   const marbleWarm = createMarbleTextures(true);
   const marbleCool = createMarbleTextures(false);
   const plasterBump = createPlasterWallTex();
   const creamPanel = createCreamPanelWallTex();
-  const linenCream = createFabricTextures('#e9e2d6', '#b8aea0', 7);
+  const linenCream = createFabricTextures('#e3d8c7', '#887863', 2.1);
   const linenTaupe = createFabricTextures('#c9beb0', '#8f8375', 6);
-  const linenBedGrey = createFabricTextures('#67696f', '#42444a', 7);
-  const duvetTex = createFabricTextures('#f6f3ee', '#d6cfc4', 6);
-  const knitDark = createFabricTextures('#494b51', '#282a2f', 9);
+  const linenBedGrey = createFabricTextures('#716962', '#423e3e', 3.5);
+  const duvetTex = createFabricTextures('#f4efe4', '#b1a38e', 3);
+  const knitDark = createFabricTextures('#435e5c', '#233637', 2);
+  const throwTex=createFabricTextures('#506764','#212f31',1);
+  const loom=throwTex.map.image,ctx=loom.getContext('2d'),r=mulberry32(9374);
+  ctx.save();
+  for(let x=0;x<512;x+=12){
+    const a=x/12%2;ctx.strokeStyle=a?'#d7c69624':'#17312946';ctx.lineWidth=2.25;
+    for(let y=-24;y<520;y+=11){ctx.beginPath();ctx.moveTo(x,y+a*8);ctx.lineTo(x+12,y+8-a*8);ctx.stroke()}
+  }
+  for(const v of [0,1])for(const [o,t] of [[27,3],[36,7],[51,1.5]]){
+    ctx.fillStyle='#d0c8abbb';ctx.fillRect(0,v?512-o: o-t,512,t);
+  }
+  for(let i=0;i<1400;i++){ctx.fillStyle=i%2?'#dad8c323':'#192f2928';ctx.fillRect(r()*512,r()*512,1,3+8*r())}
+  ctx.restore();throwTex.map.needsUpdate=true;
   const rugTex = createFabricTextures('#ded6ca', '#a3998b', 10);
   const houndstoothTex = createHoundstoothTexture();
   const deck = createDeckTextures();
-  const art1 = createArtTDCB38();
-  const art2 = createArtModern2();
+  const art1=landscapePrint(1),art2=landscapePrint(2),loungePrint=landscapePrint(0);
   const tvTex = createTvAmbientTex();
   const contactShadowTex = createContactShadowTex();
 
   return {
     // Sàn & Tường (vân 2K + bump + roughness thật!)
     oakFloor: new THREE.MeshPhysicalMaterial({
-      map: oak.map, bumpMap: oak.bumpMap, bumpScale: 0.013,
-      roughnessMap: oak.roughnessMap, roughness: 0.82, metalness: 0.02,
-      clearcoat: 0.28, clearcoatRoughness: 0.30, envMapIntensity: 0.92,
+      map: oak.map, bumpMap: oak.bumpMap, bumpScale: 0.010,
+      roughnessMap: oak.roughnessMap, roughness: 0.85, metalness: 0.02,
+      clearcoat: 0.12, clearcoatRoughness: 0.49, envMapIntensity: 0.79,
     }),
     kitchenTile: new THREE.MeshPhysicalMaterial({
       map: marbleWarm.map, roughnessMap: marbleWarm.roughnessMap,
-      roughness: 0.38, metalness: 0.02, clearcoat: 0.54, clearcoatRoughness: 0.18, envMapIntensity: 1.02,
+      roughness: 0.74, metalness: 0.01, clearcoat: 0.17, clearcoatRoughness: 0.34, envMapIntensity: 0.84,
     }),
     bathTile: new THREE.MeshPhysicalMaterial({
-      map: bath.map, bumpMap: bath.bumpMap, bumpScale: 0.011,
-      roughnessMap: bath.roughnessMap, roughness: 0.62, metalness: 0.02,
-      clearcoat: 0.34, clearcoatRoughness: 0.26, envMapIntensity: 0.92,
+      map: bath.map, bumpMap: bath.bumpMap, bumpScale: 0.008,
+      roughnessMap: bath.roughnessMap, roughness: 0.65, metalness: 0.02,
+      clearcoat: 0.28, clearcoatRoughness: 0.30, envMapIntensity: 0.85,
     }),
     deckFloor: new THREE.MeshStandardMaterial({
-      map: deck.map, bumpMap: deck.bumpMap, bumpScale: 0.016, roughness: 0.65, metalness: 0.02,
+      map: deck.map, bumpMap: deck.bumpMap, bumpScale: 0.014, roughness: 0.68, metalness: 0.02,
     }),
     wallCream: new THREE.MeshStandardMaterial({
-      color: 0xe2d9cc, bumpMap: plasterBump, bumpScale: 0.007, roughness: 0.88, metalness: 0.0,
+      color: 0xe3ddd1, bumpMap: plasterBump, bumpScale: 0.010, roughness: 0.88, metalness: 0.0,
     }),
     wallPanel: new THREE.MeshStandardMaterial({
-      map: creamPanel.map, bumpMap: creamPanel.bumpMap, bumpScale: 0.013,
-      color: 0xe8e0d4, roughness: 0.78, metalness: 0.0,
+      map: creamPanel.map, bumpMap: creamPanel.bumpMap, bumpScale: 0.010,
+      color: 0xe8e0d4, roughness: 0.80, metalness: 0.0,
     }),
     skirtingMat: new THREE.MeshStandardMaterial({ color: 0xe6dfd4, roughness: 0.48, metalness: 0.02 }),
     wallCap: new THREE.MeshStandardMaterial({ color: 0x1b2328, roughness: 0.78, metalness: 0.08 }),
@@ -512,11 +580,11 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
     }),
     marbleTop: new THREE.MeshPhysicalMaterial({
       map: marbleWarm.map, roughnessMap: marbleWarm.roughnessMap,
-      roughness: 0.24, metalness: 0.02, clearcoat: 0.86, clearcoatRoughness: 0.10, envMapIntensity: 1.22,
+      roughness: 0.62, metalness: 0.01, clearcoat: 0.39, clearcoatRoughness: 0.225, envMapIntensity: 1.03,
     }),
     quartzBack: new THREE.MeshPhysicalMaterial({
       map: marbleCool.map, roughnessMap: marbleCool.roughnessMap,
-      roughness: 0.26, metalness: 0.02, clearcoat: 0.72, clearcoatRoughness: 0.14, envMapIntensity: 1.1,
+      roughness: 0.75, metalness: 0.01, clearcoat: 0.32, clearcoatRoughness: 0.22, envMapIntensity: 0.92,
     }),
     ceramicWhite: new THREE.MeshPhysicalMaterial({
       color: 0xfbfaf7, roughness: 0.14, metalness: 0.02, clearcoat: 0.82, clearcoatRoughness: 0.10, envMapIntensity: 1.1,
@@ -525,12 +593,12 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
       color: 0xb87638, roughness: 0.08, metalness: 0.08, transparent: true, opacity: 0.72, clearcoat: 1.0,
     }),
     clearGlass: new THREE.MeshPhysicalMaterial({
-      color: 0xeef7fa, roughness: 0.05, metalness: 0.04, transparent: true, opacity: 0.34, clearcoat: 1.0, envMapIntensity: 1.4,
+      color: 0xeef7fa, roughness: 0.05, metalness: 0.04, transparent: true, opacity: 0.25, depthWrite:false, clearcoat: .8, envMapIntensity: 1.15,
     }),
 
     // Vải vóc, Sofa, Giường, Gối (đều có bumpMap thớ vải!)
     sofaLinen: new THREE.MeshStandardMaterial({
-      map: linenCream.map, bumpMap: linenCream.bumpMap, bumpScale: 0.014, roughness: 0.90, metalness: 0.0,
+      map: linenCream.map, bumpMap: linenCream.bumpMap, bumpScale: 0.010, roughness: 0.90, metalness: 0.0,
     }),
     bedGrey: new THREE.MeshStandardMaterial({
       map: linenBedGrey.map, bumpMap: linenBedGrey.bumpMap, bumpScale: 0.010, roughness: 0.84, metalness: 0.0,
@@ -539,7 +607,7 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
       map: duvetTex.map, bumpMap: duvetTex.bumpMap, bumpScale: 0.014, color: 0xece6dc, roughness: 0.90, metalness: 0.0,
     }),
     runnerCharcoal: new THREE.MeshStandardMaterial({
-      map: knitDark.map, bumpMap: knitDark.bumpMap, bumpScale: 0.014, roughness: 0.92, metalness: 0.0,
+      map: throwTex.map, bumpMap: throwTex.bumpMap, bumpScale: 0.022, roughness: 0.94, metalness: 0.0,
     }),
     pillowDark: new THREE.MeshStandardMaterial({
       map: knitDark.map, bumpMap: knitDark.bumpMap, bumpScale: 0.010, roughness: 0.88, metalness: 0.0,
@@ -557,16 +625,16 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
       map: linenTaupe.map, bumpMap: linenTaupe.bumpMap, bumpScale: 0.009, roughness: 0.78, metalness: 0.02,
     }),
     curtainSheer: new THREE.MeshStandardMaterial({
-      color: 0xfcfaf6, roughness: 0.92, transparent: true, opacity: 0.40, side: THREE.DoubleSide,
+      color: 0xfffbf2, roughness: 0.92, transparent: true, depthWrite:false, opacity: 0.52, side: THREE.DoubleSide,
     }),
     curtainDrape: new THREE.MeshStandardMaterial({
-      map: linenTaupe.map, bumpMap: linenTaupe.bumpMap, bumpScale: 0.008, color: 0xa4998b, roughness: 0.90, side: THREE.DoubleSide,
+      map: linenTaupe.map, bumpMap: linenTaupe.bumpMap, bumpScale: 0.008, color: 0xcebfab, roughness: 0.90, side: THREE.DoubleSide,
     }),
 
     // Kính kiến trúc & Đèn LED 3000K phát sáng thật
     archGlass: new THREE.MeshPhysicalMaterial({
-      color: 0xdff2f6, roughness: 0.05, metalness: 0.04, transparent: true, opacity: 0.22,
-      reflectivity: 0.9, clearcoat: 0.9, side: THREE.DoubleSide,
+      color: 0xd5e7ec, roughness: 0.096, metalness: 0.01, transparent: true, opacity: 0.16,
+      depthWrite:false, reflectivity: 0.74, clearcoat: 0.42, side: THREE.DoubleSide,
     }),
     ledWarm: new THREE.MeshStandardMaterial({
       color: 0xffe8b5, emissive: 0xffbe4a, emissiveIntensity: 2.35, roughness: 0.2, toneMapped: false,
@@ -588,6 +656,7 @@ export function createLuxuryMaterials({ isMobile = false, maxAniso = 16 } = {}) 
     bookNavy: new THREE.MeshStandardMaterial({ color: 0x243448, roughness: 0.68 }),
     bookCamel: new THREE.MeshStandardMaterial({ color: 0xb6885b, roughness: 0.68 }),
     bookCream: new THREE.MeshStandardMaterial({ color: 0xeae2d6, roughness: 0.72 }),
+    loungeArt: new THREE.MeshStandardMaterial({map:loungePrint,roughness:.83}),
     art1Mat: new THREE.MeshStandardMaterial({ map: art1, bumpMap: linenCream.bumpMap, bumpScale: 0.004, roughness: 0.72 }),
     art2Mat: new THREE.MeshStandardMaterial({ map: art2, bumpMap: linenCream.bumpMap, bumpScale: 0.004, roughness: 0.72 }),
     contactShadow: new THREE.MeshBasicMaterial({

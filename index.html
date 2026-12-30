@@ -11,10 +11,10 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Tòa CHC01 · KĐT Thanh Hà | Tham quan 3D">
 <meta property="og:description" content="Khám phá khu đô thị, chọn tầng và tham quan từng căn hộ trên sa bàn 3D.">
-<meta property="og:image" content="https://honganhbds79.github.io/chc01-3d/thanh-ha-chc01-v19.jpg">
+<meta property="og:image" content="https://honganhbds79.github.io/chc01-3d/thanh-ha-chc01-v20.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Phối cảnh 3D ban ngày Tòa CHC01 · KĐT Thanh Hà Cienco 5">
+<meta property="og:image:alt" content="Phối cảnh 3D hoàng hôn Tòa CHC01 · KĐT Thanh Hà Cienco 5">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzNCAzNCI+PHJlY3Qgd2lkdGg9IjM0IiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0iIzBiMzAyOSIvPjxwYXRoIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YzZDM5NSIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgc3Ryb2tlLXdpZHRoPSIyIiBkPSJNMyAyOWgyOE02IDI2VjExbDEyLTd2MjJtLTggMFYxNGw0LTJ2MTRtOC0xNiA2IDN2MTNoLTR2LTlsLTItMSIvPjwvc3ZnPg==">
 <style>@font-face {
@@ -778,8 +778,7 @@ header #lighting:hover{border-color:#ffe3ad}
 #app.clean>header,#app.presenting header>*:not(.brand),#app:is(.clean,.presenting) :is(#area-rail,#area-cover,#cover,#panelOpen,#touch-hint,#labels,#chc-pin,#road-ink,#hover){display:none!important}
 #app.presenting .brand{pointer-events:none}
 #app.presenting #view{cursor:pointer}
-#app.presenting.film-cut #scene{animation:veil 1.1s ease-out}
-@keyframes veil{from{opacity:.47}to{opacity:1}}
+#app.presenting #scene{opacity:var(--film-visibility,1)}
 @media(min-width:716px) and (max-width:1010px){
  #app header{grid-template-columns:auto 1fr auto;gap:6px}
  #app header nav.bar-group{justify-self:center}
@@ -815,9 +814,11 @@ header #lighting:hover{border-color:#ffe3ad}
  #sales .measure .meta-label{font-size:9px;letter-spacing:.035em}
  #sales .gold-action,#sales .soft-action{font-size:11px;padding:8px;min-height:39px}
  #film-controls{gap:6px;padding:8px 9px 8px 13px}
- #film-controls>div{min-width:155px;max-width:205px}
+ #film-controls{max-width:calc(100vw - 16px);white-space:normal;width:max-content}
+ #film-controls>div{min-width:0;width:clamp(118px,calc(100vw - 208px),205px);max-width:205px}
+ #film-controls button{flex-shrink:0;white-space:nowrap}
  #film-controls button{padding:7px 9px;font-size:10px}
- #film-label{font-size:10px}
+ #film-label{font-size:10px;line-height:1.32;display:block;text-wrap:balance}
  .saved-open{gap:8px}
  .saved-open strong{font-size:12px}
 }
@@ -900,7 +901,7 @@ header #lighting:hover{border-color:#ffe3ad}
 /* V19 • compact floor toolbar only while a typical unit is selected. */
 #floor-peek,#pick-another{display:none}
 @media(max-width:715px){
-  #app.in-floors.unit-ready{--unit-sheet:clamp(238px,35.5vh,298px);--unit-sheet:clamp(min(238px,55dvh),35.5dvh,298px)}
+  #app.in-floors.unit-ready{--unit-sheet:clamp(264px,34vh,288px);--unit-sheet:clamp(min(264px,55dvh),34dvh,288px)}
   #app.in-floors.unit-ready:not(.sheet-closed) #panel{height:var(--unit-sheet);max-height:var(--unit-sheet)}
   #app.in-floors.unit-ready:not(.sheet-closed) #floorDock{bottom:calc(var(--unit-sheet) + 12px)}
   #app.in-floors.unit-ready:not(.sheet-closed):not(.floor-peek) #floorDock,
@@ -913,7 +914,7 @@ header #lighting:hover{border-color:#ffe3ad}
   #floor-peek[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
   #app.in-floors.unit-ready .sp-head{gap:7px;padding:5px 10px}
   #app.in-floors.unit-ready #unit-actions{margin-bottom:7px}
-  #app.in-floors.unit-ready .unit-detail{font-size:12px;margin:7px 0 8px;line-height:1.35}
+  #app.in-floors.unit-ready .unit-detail{font-size:12px;margin:7px 0 8px;line-height:1.35;gap:2px;text-wrap:pretty}
   #app.in-floors.unit-ready #unit-tour{margin-bottom:7px;min-height:43px}
   #app.in-floors.unit-ready .unit-tools{margin-bottom:8px}
   #app.in-floors.unit-ready .sp-body{scroll-behavior:auto}
@@ -981,7 +982,7 @@ header #lighting:hover{border-color:#ffe3ad}
     </nav>
     <div class="bar-group" id="project-tools" role="group" aria-label="Công cụ trình chiếu và bản đồ">
       <button type="button" class="nav-btn" id="saved-units"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.4 4.1 13C-1.6 7.2 5.8.4 11.6 6l.4.4.4-.4c5.8-5.6 13.2 1.2 7.5 7Z"/></svg>Căn đã lưu <b class="saved-number"></b></button><button type="button" class="nav-btn" id="compare-list"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.8" y="4" width="7.6" height="16" rx="1.7"/><rect x="13.6" y="4" width="7.6" height="16" rx="1.7"/><path d="M5.5 8h2.1m8.8 0h2.1"/></svg>So sánh</button><button type="button" class="nav-btn" id="start-film"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4m-2-13.5 5 3-5 3Z"/></svg>Trình chiếu</button><button type="button" class="nav-btn" id="fullscreen"><svg class="v-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>Toàn màn hình</button>
-      <button class="nav-btn" id="quality-mode" aria-pressed="true" type="button" title="Chuyển đổi giữa chế độ Siêu nét Ultra 4K và Mượt 60FPS cho máy yếu"><span class="ico i-kim-cuong" aria-hidden="true"></span>Ultra 4K</button>
+      <button class="nav-btn" id="quality-mode" aria-pressed="true" type="button" title="Chọn độ nét khi dừng hình. Cả hai chế độ tự điều chỉnh khi xoay và thu phóng."><span class="ico i-kim-cuong" aria-hidden="true"></span>Ultra</button>
       <button class="nav-btn" id="mapStyle" title="Chuyển đổi bản đồ vệ tinh và nền kem"><span class="ico i-may-anh" aria-hidden="true"></span>Vệ tinh 4K</button>
       <button class="nav-btn" id="sun-open" aria-pressed="false" title="Xem nắng theo giờ trong ngày"><span class="ico i-sun" aria-hidden="true"></span>Giờ nắng</button>
       <button class="nav-btn" id="roofPlan" aria-pressed="false" type="button" title="Hiện hoặc ẩn mặt bằng 34 căn trên nóc tòa nhà"><span class="ico i-nha-bang" aria-hidden="true"></span>Mặt bằng nóc</button>
@@ -1032,7 +1033,7 @@ header #lighting:hover{border-color:#ffe3ad}
   </section>
 
   <section id="cover" aria-label="Thông tin nhanh">
-    <div class="cover-copy"><small id="cover-line">CHUNG CƯ B1.2</small><h1 id="cover-title">Tòa CHC01</h1><p>15 tầng nổi <i></i> 2 tầng hầm <i></i> 495 căn hộ <i></i> 8 thang máy</p></div>
+    <div class="cover-copy"><small id="cover-line">CHUNG CƯ B1.2</small><h1 id="cover-title">Tòa CHC01</h1><p>15 tầng nổi <i></i> 495 căn toàn tòa <i></i> 34 căn/tầng điển hình</p></div>
     <div class="cover-copy" id="area-cover"><small>CHC01 &nbsp;·&nbsp; HÀ NỘI</small><h1>KĐT Thanh Hà</h1>
       <p id="area-key"><span>QL21C</span><span>Lê Trọng Tấn – Văn Khê</span><span>QL6</span></p>
     </div>
@@ -1050,7 +1051,7 @@ header #lighting:hover{border-color:#ffe3ad}
         <div class="info-box"><span>Quy mô</span><b>15 tầng nổi · 2 hầm (B1–B2)</b></div>
         <div class="info-box"><span>Khu đất</span><b>5.362 m²</b></div>
         <div class="info-box"><span>Tổng số căn</span><b>495 căn</b></div>
-        <div class="info-box"><span>Phân bổ tầng</span><b>476 căn T2–T15 · 19 căn T1</b></div>
+        <div class="info-box"><span>Phân bổ tầng</span><b>T2–T15 · 476 căn (34/tầng) · T1 · 19 căn</b></div>
         <div class="info-box wide"><span>Thang máy</span><b>8 thang máy · 4 lõi</b></div>
       </div>
       <p class="sec-lbl">Khám phá nhanh</p>
@@ -1113,7 +1114,7 @@ header #lighting:hover{border-color:#ffe3ad}
       <button id="unit-focus" class="primary" disabled>Xem cận cảnh căn</button>
       <button id="unit-pano360" class="primary pano-btn" hidden>View 360° thực tế từ căn</button>
       <button id="unit-poster" class="primary" hidden>Xuất ảnh giới thiệu căn</button>
-      <button id="unit-view" class="under" disabled>Đứng ban công ngắm View 3D <span aria-hidden="true">→</span></button>
+      <button id="unit-view" class="under" disabled>Góc nhìn 3D từ ban công <span aria-hidden="true">→</span></button>
       <button id="unit-sun" class="under" disabled>☀ Mô phỏng nắng chiếu vào căn (06h–18h) <span aria-hidden="true">→</span></button>
       <a id="reference-plan" class="under" href="#" role="button">Mở mặt bằng gốc <span aria-hidden="true">↗</span></a>
       <details class="stock-admin"><summary>Quản lý giỏ hàng</summary>
@@ -1897,9 +1898,9 @@ out vec4 result;
 uniform vec3 eye,sunDir,sunColor,skyColor;
 uniform float night,creamy,time;
 float hash21(vec2 p){p=fract(p*vec2(127.1,311.7));p+=dot(p,p+45.3);return fract(p.x*p.y);}
-// Derivative-antialiased box mask with Nyquist-safe width: completely eliminates window/roof shimmer & jaggies!
+// Derivative-antialiased box mask: completely eliminates window shimmer/moiré when orbiting!
 float aaBand(float x,float lo,float hi,float fw){
-  float w=max(fw*1.25,.018);
+  float w=max(fw,.008);
   return smoothstep(lo-w,lo+w,x)*(1.-smoothstep(hi-w,hi+w,x));
 }
 void main(){
@@ -1910,132 +1911,150 @@ void main(){
   float hemi=.5+.5*N.y;
   float ndv=max(dot(N,V),0.);
   float fres=pow(1.-ndv,3.);
-  // Deep ground-contact AO (0..2.6m) + architectural vertical AO so every building anchors solidly onto sidewalks!
-  float contactAO=.74+.26*smoothstep(0.,2.6,vPos.y);
-  float ao=(.78+.22*smoothstep(0.,9.5,vPos.y))*contactAO;
-  float microFade=1.-smoothstep(60.,260.,distance(eye,vPos));
-  float micro=((hash21(floor(vUv*3.6))-.5)*.024+(hash21(floor(vUv*1.4))-.5)*.016)*microFade;
-  float grain=micro;
-  vec3 base=vec3(.86,.86,.85);
+  // Subtle realistic vertical AO gradient (grounded darker at street level, crisp brighter higher up)
+  float ao=.74+.26*smoothstep(0.,7.5,vPos.y);
+  float grain=(hash21(floor(vUv*1.8))-.5)*.026*(1.-smoothstep(.12,.65,length(fwidth(vUv))));
+  float block=hash21(vec2(seed*17.13,6.71));
+  float otherSide=step(.0,N.x+N.z*.47);
+  vec3 stoneTint=mix(vec3(.833,.856,.889),vec3(.938,.875,.754),block);
+  vec3 base=vec3(.92,.92,.91);
   vec3 emit=vec3(0.);
   float gloss=0.;
 
   if(kind<.5){
-    // Real Thanh Ha apartment towers (HH01/HH02/HH03): physical pearl-ivory albedo (NEVER blown-out flat white!) + smooth sky glass
+    // Real Thanh Ha apartment towers: crisp sunlit bright white-ivory facade + dark sky-reflecting recessed loggias
     float u=vUv.x,y=vUv.y;
-    vec3 wallCol=mix(vec3(.86,.865,.875),vec3(.88,.855,.815),fract(seed*3.7))+grain;
+    vec3 wallCol=mix(vec3(.927,.934,.94),stoneTint,.45)+grain;
+    float seamV=abs(fract(u/10.5+.33)-.5);
+    float pilaster=1.-smoothstep(.053,.078+fwidth(u)*.043,seamV);
+    wallCol*=.945+.055*pilaster;
     vec3 R=reflect(-V,N);
-    vec3 skyRef=mix(vec3(.68,.84,.96),vec3(.28,.56,.84),clamp(R.y+.20,0.,1.));
+    vec3 skyRef=mix(vec3(.70,.85,.96),vec3(.32,.60,.86),clamp(R.y+.24,0.,1.));
     vec2 clUv=R.xz/(max(R.y,.08)+.35)*1.4+vec2(time*.014,time*.006);
     float cloudRef=smoothstep(.42,.80,.5+.5*sin(clUv.x*2.1+sin(clUv.y*1.7))*cos(clUv.y*1.9-clUv.x*.8));
-    skyRef=mix(skyRef,vec3(.96,.985,1.),cloudRef*.22*(1.-night));
-    if(N.y>.92){base=vec3(.63,.63,.62)+grain;}
+    skyRef=mix(skyRef,vec3(.96,.985,1.),cloudRef*.15*(1.-night));
+    if(N.y>.92){base=vec3(.66,.65,.63)+grain+.017*sin(vPos.x*1.4);}
     else if(y<4.4){
       float b=u/4.4,fb=fract(b),fwb=fwidth(b);
-      float fadeP=1.-smoothstep(.18,.48,fwb);
-      float isGlass=aaBand(fb,.14,.86,fwb)*aaBand(y/4.4,.10,.86,fwidth(y/4.4))*fadeP;
-      vec3 podStone=vec3(.81,.76,.68)+grain;
-      vec3 podGlass=mix(vec3(.16,.25,.34),skyRef,.42+.36*fres);
+      float isGlass=aaBand(fb,.14,.86,fwb)*aaBand(y/4.4,.10,.86,fwidth(y/4.4));
+      vec3 podStone=vec3(.86,.80,.70)+grain;
+      vec3 podGlass=mix(vec3(.16,.26,.34),skyRef,.38+.35*fres);
       base=mix(podStone,podGlass,isGlass);
       emit=vec3(1.,.80,.46)*isGlass*(.10+.86*night);
-      gloss=isGlass*.68;
+      gloss=isGlass*.58;
     }else if(y>hTot-1.25){
-      base=vec3(.88,.885,.89);
+      base=vec3(.97,.98,.99);
     }else{
       float yf=(y-4.4)/3.25,fl=floor(yf),fy=fract(yf),fwy=fwidth(yf);
       float xf=u/3.5,bx=floor(xf),fx=fract(xf),fwx=fwidth(xf);
-      // Smooth Nyquist-safe fade: preserves architectural floor bands at 700-900m without checkerboard aliasing!
-      float detailFade=1.-smoothstep(.26,.64,max(fwx,fwy));
-      float win=aaBand(fx,.14,.86,fwx)*aaBand(fy,.15,.82,fwy)*detailFade;
-      float frame=aaBand(fx,.12,.88,fwx)*aaBand(fy,.13,.84,fwy)*detailFade*(1.-win);
-      float slab=1.-smoothstep(0.,.18+fwy*1.2,fy);
-      float wRand=hash21(vec2(bx+seed*31.,fl+seed*17.));
-      float curtain=smoothstep(.48,.84,fract(wRand*5.7))*aaBand(fx,.16,.44,fwx);
-      vec3 glassCol=mix(vec3(.15,.25,.35),vec3(.30,.46,.59),.25+.48*wRand);
-      glassCol=mix(glassCol,vec3(.80,.78,.72),curtain*.36*(1.-night));
-      glassCol=mix(glassCol,skyRef,.36+.38*fres);
-      // Smooth mullions & recessed loggia overhang shadow
-      glassCol=mix(glassCol,vec3(.18,.23,.28),aaBand(fx,.47,.53,fwx)*.65*detailFade);
-      wallCol*=1.-.16*aaBand(fy,.78,1.,fwy)*detailFade;
-      glassCol*=1.-.28*smoothstep(.64,.84,fy);
-      float plantMask=step(.72,fract(wRand*13.7))*aaBand(fx,.20,.80,fwx)*aaBand(fy,.14,.30,fwy)*detailFade;
-      glassCol=mix(glassCol,vec3(.24,.45,.22),plantMask*.78);
-      glassCol=mix(glassCol,wallCol*.92,smoothstep(.38,.20,fy)*.34);
-      float farBand=.5+.5*cos(fy*6.28318);
-      vec3 farTone=mix(wallCol,vec3(.50,.61,.72),.24+.14*farBand*(1.-smoothstep(.35,.90,fwy)));
-      vec3 nearCol=mix(wallCol*(1.-slab*.10),vec3(.22,.27,.32),frame*.60);
-      nearCol=mix(nearCol,glassCol,win);
+      float detailFade=1.-smoothstep(.30,.70,max(fwx,fwy));
+      float win=aaBand(fx,.13,.87,fwx)*aaBand(fy,.14,.83,fwy)*detailFade;
+      float slab=1.-smoothstep(0.,.16+fwy,fy);
+      float wRand=hash21(vec2(bx+seed*31.+otherSide*6.1,fl+seed*17.));
+      float apt=hash21(vec2(floor(bx*.5)+35.*seed,fl+otherSide*8.3));
+      float mullion=aaBand(fx,.482,.507,fwx);
+      float balcony=step(.66,fract(bx*.333333+.11*block));
+      float curtain=smoothstep(.52,.86,fract(wRand*5.7))*aaBand(fx,.16,.44,fwx);
+      vec3 glassCol=mix(vec3(.14,.22,.30),vec3(.29,.43,.55),.26+.48*wRand);
+      glassCol=mix(glassCol,vec3(.76,.74,.68),curtain*.36*(1.-night));
+      glassCol=mix(glassCol,skyRef,.26+.34*fres);
+      glassCol=mix(glassCol,wallCol*.84,aaBand(fx,.475,.525,fwx)*.78);
+      // Recessed balcony ceiling shadow + subtle random green balcony planter accents (breaks grid repetition!)
+      wallCol*=1.-.14*aaBand(fy,.78,1.,fwy);
+      glassCol*=1.-.22*smoothstep(.66,.84,fy);
+      float plantMask=step(.74,fract(wRand*13.7))*aaBand(fx,.22,.78,fwx)*aaBand(fy,.15,.30,fwy)*detailFade;
+      glassCol=mix(glassCol,vec3(.24,.44,.22),plantMask*.75);
+      glassCol=mix(glassCol,wallCol*.90,(1.-smoothstep(.22,.40,fy))*.34);
+      glassCol*=.91+.09*fy-.16*balcony*aaBand(fy,.66,.88,fwy);
+      glassCol+=vec3(.045,.056,.055)*mullion*detailFade;
+      vec3 farTone=mix(wallCol,vec3(.28,.39,.47),.47+.06*block);
+      farTone*=.915+.085*smoothstep(.26,.91,y/hTot)-.08*balcony*(1.-smoothstep(.44,1.52,fwx));
+      farTone+=.058*cos(6.28318*y/3.25)*(1.-smoothstep(.31,.8,fwy));
+      vec3 nearCol=mix(wallCol*(1.-slab*.07),glassCol,win);
       base=mix(farTone,nearCol,detailFade);
-      gloss=win*.72;
-      float litWin=step(.58,wRand)*win*night;
-      emit=mix(vec3(1.,.83,.50),vec3(.96,.92,.78),fract(wRand*7.1))*litWin*.92;
+      gloss=win*.65;
+      float litWin=step(.604,mix(wRand,apt,.46))*win*night;
+      vec3 lamp=mix(vec3(1.,.66,.32),vec3(.99,.919,.782),apt);
+      emit=lamp*litWin*(.58+.48*fract(apt*3.78))*(.85+.19*fy-.3*curtain);
+      emit+=vec3(.092,.069,.043)*(1.-detailFade)*night;
     }
   }else if(kind<1.5){
-    // Neoclassical Thanh Ha Shophouses / Lien Ke: warm champagne-ivory limestone stucco + smooth antialiased windows
+    // Neoclassical Thanh Ha Shophouses / Lien Ke: warm sunlit creamy-ivory stucco + crisp white pilasters + dark French windows
     float u=vUv.x,y=vUv.y;
-    vec3 creamWall=mix(vec3(.90,.86,.76),vec3(.86,.82,.72),fract(seed*5.3))+grain;
-    vec3 R=reflect(-V,N);
-    vec3 skyRef=mix(vec3(.68,.84,.96),vec3(.28,.56,.84),clamp(R.y+.20,0.,1.));
+    vec3 creamWall=mix(vec3(.929,.887,.80),stoneTint,.5)+grain;
     float uf=u/5.2,fwu=fwidth(uf);
-    float unitPilaster=aaBand(fract(uf),.0,.12,fwu)*(1.-smoothstep(.18,.48,fwu));
+    float unitPilaster=aaBand(fract(uf),.0,.10,fwu)*(1.-smoothstep(.3,.7,fwu));
     if(y<3.6){
       float b=u/2.6,fb=fract(b),fwb=fwidth(b);
-      float fade=1.-smoothstep(.18,.48,fwb);
-      float shop=aaBand(fb,.15,.85,fwb)*aaBand(y/3.6,.10,.85,fwidth(y/3.6))*fade;
-      vec3 shopGlass=mix(vec3(.14,.22,.30),skyRef,.34+.36*fres);
-      base=mix(creamWall*.94,shopGlass,shop);
-      emit=vec3(1.,.81,.48)*shop*(.10+.80*night);
-      gloss=shop*.62;
+      float fade=1.-smoothstep(.32,.72,fwb);
+      float shop=aaBand(fb,.15,.85,fwb)*aaBand(y/3.6,.08,.85,fwidth(y/3.6))*fade;
+      base=mix(creamWall*.95,vec3(.16,.22,.27),shop);
+      float useShop=hash21(vec2(floor(uf),seed*51.23));
+      emit=mix(vec3(1.,.69,.39),vec3(.97,.908,.733),useShop)*shop*(.04+(.13+.61*smoothstep(.21,.71,useShop))*night);
+      gloss=shop*.50;
     }else{
       float yf=(y-3.6)/3.3,fl=floor(yf),fy=fract(yf),fwy=fwidth(yf);
       float xf=u/2.6,bx=floor(xf),fx=fract(xf),fwx=fwidth(xf);
-      float detailFade=1.-smoothstep(.24,.60,max(fwx,fwy));
+      float detailFade=1.-smoothstep(.32,.72,max(fwx,fwy));
       float win=aaBand(fx,.18,.82,fwx)*aaBand(fy,.15,.80,fwy)*detailFade;
-      float cornice=1.-smoothstep(0.,.16+fwy*1.2,fy);
+      float cornice=1.-smoothstep(0.,.14+fwy,fy);
       float wRand=hash21(vec2(bx+seed*19.,fl+seed*23.));
-      vec3 gCol=mix(vec3(.14,.21,.29),vec3(.28,.41,.52),.22+.46*wRand);
-      gCol=mix(gCol,skyRef,.30+.36*fres);
-      gCol*=1.-.22*smoothstep(.64,.82,fy);
-      gCol=mix(gCol,creamWall*.95,aaBand(fx,.47,.53,fwx)*.68*detailFade);
+      vec3 gCol=mix(vec3(.13,.19,.24),vec3(.28,.38,.45),.25+.45*wRand);
+      gCol=mix(gCol,creamWall*.96,aaBand(fx,.475,.525,fwx)*.76);
       float palette=hash21(vec2(floor(uf),seed));
-      creamWall*=.94+.07*palette;
-      creamWall*=1.-.10*aaBand(fy,.84,1.,fwy)*detailFade;
-      vec3 nearCol=mix(creamWall*(1.+unitPilaster*.06+cornice*.06),gCol,win);
-      vec3 farTone=mix(creamWall,vec3(.52,.56,.60),.28);
+      creamWall*=mix(vec3(.893,.926,.961),vec3(1.02,1.0,.953),palette);
+      creamWall*=1.-.08*aaBand(fy,.84,1.,fwy);
+      vec3 nearCol=mix(creamWall*(1.+unitPilaster*.06+cornice*.05),gCol,win);
+      vec3 farTone=mix(creamWall,vec3(.32,.375,.381),.364);
+      farTone*=.92+.06*block;
+      nearCol*=.933+.057*fy-.075*cornice;
       base=mix(farTone,nearCol,detailFade);
-      gloss=win*.56;
-      emit=vec3(1.,.82,.48)*step(.62,wRand)*win*night*.84;
+      gloss=win*.46;
+      emit=mix(vec3(1.,.737,.44),vec3(.939,.89,.77),palette)*step(.61,mix(wRand,palette,.28))*win*night*(.59+.28*fract(wRand*2.3));
     }
   }else if(kind<2.5){
-    // Modern 4-story Hanoi Middle School facade: smooth bright ivory walls & wide classroom windows
+    // Modern 4-story Hanoi Middle School facade: bright sunlit ivory walls, crisp 4-floor horizontal corridor bands & wide classroom windows
     float yf=vUv.y/3.6,fy=fract(yf),fwy=fwidth(yf);
     float xf=vUv.x/4.2,fx=fract(xf),fwx=fwidth(xf);
-    float fade=1.-smoothstep(.18,.46,max(fwx,fwy));
-    float slab=1.-smoothstep(0.,.18+fwy*1.2,fy);
-    float win=aaBand(fx,.13,.87,fwx)*aaBand(fy,.30,.82,fwy)*step(.9,vUv.y)*fade;
-    vec3 wallCol=vec3(.90,.88,.83)+grain;
-    vec3 railCol=vec3(.88,.87,.84);
-    vec3 glassCol=mix(vec3(.22,.36,.48),vec3(.38,.58,.72),.35+.35*fres);
-    vec3 nearCol=mix(mix(wallCol,railCol,slab*.65),glassCol,win);
-    base=mix(mix(wallCol,vec3(.70,.75,.80),.22),nearCol,fade);
-    gloss=win*.48;
+    float fade=1.-smoothstep(.28,.65,max(fwx,fwy));
+    float slab=1.-smoothstep(0.,.18+fwy,fy);
+    float win=aaBand(fx,.12,.88,fwx)*aaBand(fy,.30,.82,fwy)*step(.9,vUv.y)*fade;
+    vec3 wallCol=vec3(.98,.96,.90)+grain;
+    vec3 railCol=vec3(.95,.94,.91);
+    vec3 glassCol=mix(vec3(.20,.34,.46),vec3(.38,.58,.72),.35+.35*fres);
+    vec3 nearCol=mix(mix(wallCol,railCol,slab*.7),glassCol,win);
+    base=mix(mix(wallCol,vec3(.76,.80,.84),.22),nearCol,fade);
+    gloss=win*.50;
     emit=vec3(1.,.90,.66)*win*night*.48;
   }else if(kind<3.5){
-    // Smooth architectural charcoal-slate Mansard roof with Nyquist-safe antialiased dormer windows (ZERO sparkling moire!)
+    // Authentic Thanh Ha charcoal-slate Mansard roof with world-space plumb neoclassical dormer windows (zero trapezoid UV skew!)
     vec2 along=normalize(vec2(-N.z,N.x)+vec2(1e-5,0.));
     float uW=dot(vPos.xz,along);
     float fromTop=max(0.,hTot-vPos.y);
-    float rib=.97+.035*sin(uW*3.2)*(1.-smoothstep(.16,.55,fwidth(uW)));
-    float patina=fract(seed*17.53);
-    base=mix(vec3(.26,.29,.32),vec3(.34,.37,.40),patina)*rib;
-    float dx=fract(uW/4.4),fwx=fwidth(uW/4.4),fwy=fwidth(fromTop);
-    float dFade=1.-smoothstep(.14,.42,max(fwx,fwy))*step(.15,length(N.xz));
+    float rib=.96+.05*sin(uW*3.2)*(1.-smoothstep(.25,1.1,fwidth(uW)));
+    float bay=floor(uW/5.2);
+    float patina=block;
+    float tileTone=hash21(vec2(bay,seed*23.15));
+    float underEave=smoothstep(1.97,2.87,fromTop);
+    base=mix(vec3(.203,.242,.268),vec3(.407,.389,.358),patina)*rib;
+    base=mix(base,base*vec3(.918,1.043,1.13),smoothstep(.17,.824,fract(seed*8.13))*.73);
+    base*=mix(vec3(.932,.975,1.01),vec3(1.07,1.035,.998),tileTone);
+    base*=1.-.13*underEave;
+    // Plumb rectangular cream dormer windows & dark recessed glass along the sloped Mansard face
+    float bayWidth=mix(4.35,5.27,step(.51,fract(4.23*seed)));
+    float phase=uW/bayWidth+block;
+    float dorm=hash21(vec2(floor(phase),seed*15.17));
+    float dx=fract(phase),fwx=fwidth(phase),fwy=fwidth(fromTop);
+    float dFade=(1.-smoothstep(.13,.56,max(fwx,fwy)))*step(.15,length(N.xz));
+    dFade*=mix(.38,1.,smoothstep(.05,.35,dorm))*(1.-.44*smoothstep(.10,.37,fwy));
+    float rafter=1.-smoothstep(.016,.057+fwx,abs(dx-.892));
+    base*=1.-.11*rafter*dFade;
     float dFrame=aaBand(dx,.36,.64,fwx)*aaBand(fromTop,.48,1.72,fwy)*dFade;
     float dGlass=aaBand(dx,.42,.58,fwx)*aaBand(fromTop,.66,1.52,fwy)*dFade;
-    float crownTrim=1.-smoothstep(.08,.28+fwy*1.3,fromTop);
-    base=mix(base,vec3(.86,.83,.75),clamp(dFrame*.72+crownTrim*.30*dFade,0.,1.));
-    base=mix(base,vec3(.17,.21,.26),dGlass*.82);
-    gloss=.14;
+    float crownTrim=1.-smoothstep(.08,.24+fwy,fromTop);
+    base=mix(base,vec3(.85,.816,.76),clamp(dFrame*.597+crownTrim*.18,0.,1.));
+    base=mix(base,vec3(.16,.20,.25),dGlass*.86);
+    gloss=.16;
   }else if(kind<4.5){
     // Vibrant sunlit natural terracotta tile roof (strictly on schools!)
     float rib=.94+.09*sin(vUv.x*4.2)*(1.-smoothstep(.3,1.2,fwidth(vUv.x)));
@@ -2054,7 +2073,10 @@ void main(){
     vec2 ru=vec2(dot(vPos.xz,vec2(.933,.359)),dot(vPos.xz,vec2(-.359,.933)));
     float seam=aaBand(fract(ru.x/5.2),.03,.08,fwidth(ru.x/5.2));
     float wth=(hash21(floor(ru*.22))-.5)*.05;
-    base=mix(vec3(.30,.33,.36),vec3(.39,.41,.43),fract(seed*11.))+grain*1.2+wth+.07*seam;
+    float plot=hash21(vec2(floor(ru.x/5.2),floor(ru.y/5.2)+seed*13.4));
+    float bands=1.-smoothstep(.0,.039+.65*fwidth(ru.y)/5.2,abs(fract(ru.y/5.2)-.052));
+    base=mix(vec3(.257,.288,.321),vec3(.438,.419,.389),block);
+    base+=vec3(.06,.047,.022)*(plot-.5)+grain+wth*.8+.035*seam-.036*bands;
   }else if(kind<8.5){
     // Neatly trimmed school garden hedge & manicured shrubs (textured deep boxwood emerald)
     float lf=hash21(floor(vPos.xz*2.4+vPos.y*2.));
@@ -2071,7 +2093,7 @@ void main(){
       vec2 cell=floor(fc),fr=fract(fc)-.5;
       float r1=hash21(cell+seed*19.),r2=hash21(cell*1.7+vec2(5.3,2.1));
       float d=length(fr+(vec2(r1,r2)-.5)*.34);
-      float dotB=smoothstep(.42,.18,d);
+      float dotB=(1.-smoothstep(.18,.42,d));
       vec3 bA=seed<.33?vec3(.98,.78,.16):seed<.66?vec3(.94,.36,.34):vec3(.95,.46,.68);
       vec3 bB=seed<.33?vec3(.96,.52,.22):seed<.66?vec3(.98,.84,.36):vec3(.84,.62,.96);
       vec3 bloom=mix(bA,bB,step(.5,r2));
@@ -2083,16 +2105,16 @@ void main(){
     gloss=.28;
   }
 
-  // Balanced V-Ray architectural daylight: luminous creamy sunlit planes (NEVER clipped white!) vs clean sky-lit shadows!
+  // Radiant sunny morning architectural lighting: warm sunlit faces + airy cool-sky & warm ground bounce shadows!
   float sunset=step(1.32,sunColor.r);
   float envMix=smoothstep(650.,1650.,length(eye))*(1.-night)*(1.-creamy)*(1.-sunset);
-  vec3 coolSky=mix(skyColor*vec3(.95,.99,1.04),vec3(.56,.58,.74),sunset);
-  vec3 warmBounce=vec3(.92,.86,.75)*(1.-hemi)*.22*(1.-night)*(1.-sunset);
-  vec3 diffuse=coolSky*(.46+.20*hemi)+warmBounce+sunColor*.76*direct;
-  vec3 hdri=vec3(1.01,1.00,.97)*vSkyLight*(.56+.08*hemi)+sunColor*direct*.56;
-  vec3 litCol=base*mix(diffuse,hdri,envMix*.40)*ao;
+  vec3 coolSky=mix(skyColor*vec3(.96,1.01,1.07),vec3(.56,.58,.72),sunset);
+  vec3 warmBounce=vec3(.82,.79,.73)*(1.-hemi)*.24*(1.-night)*(1.-sunset);
+  vec3 diffuse=coolSky*(.58+.28*hemi)+warmBounce+sunColor*.66*direct;
+  vec3 hdri=vec3(1.01,1.,.98)*vSkyLight*(.62+.08*hemi)+sunColor*direct*.42;
+  vec3 litCol=base*mix(diffuse,hdri,envMix*.45)*ao;
   vec3 H=normalize(sunDir+V);
-  litCol+=sunColor*(pow(max(dot(N,H),0.),96.)*.68+pow(max(dot(N,H),0.),18.)*.16)*gloss*(1.-night);
+  litCol+=sunColor*pow(max(dot(N,H),0.),56.)*gloss*.48*(1.-night);
   litCol*=mix(vec3(1.),vec3(.24,.33,.48),night);
   litCol+=emit*mix(1.,.57+.055*fract(seed*14.37),night*(1.-smoothstep(520.,1200.,length(eye))));
   if(creamy>.5){
@@ -2106,21 +2128,27 @@ void main(){
     float pane=(1.-smoothstep(.39,.61,base.g))*warmRoom;
     litCol+=vec3(.338,.193,.075)*pane*night*(1.-smoothstep(390.,1000.,dist));
   }
-  // Keep every Thanh Ha building crystal-clear up to 1450m, gentle aerial horizon mist only far beyond!
-  float fog=smoothstep(1450.,5600.,dist)*mix(.34,.32,sunset);
-  fog+=night*nearView*smoothstep(380.,1350.,dist)*.36;
-  vec3 dayFog=vec3(.88,.93,.98);
+  // Fade the contrast of second and third planes without losing the
+  // footprint of a building in plan view. Use camera distance in metres.
+  float local=nearView*(1.-creamy);
+  float behind=smoothstep(140.,780.,dist);
+  float slant=1.-smoothstep(.30,.92,abs(V.y));
+  float fog=smoothstep(900.,4300.,dist)*mix(.44,.38,sunset);
+  fog+=local*(.054+.25*behind+.16*slant*behind);
+  fog+=night*nearView*smoothstep(340.,1250.,dist)*.15;
+  fog+=.125*smoothstep(540.,1460.,dist)*slant*(1.-night);
+  float grey=dot(litCol,vec3(.24,.66,.10));
+  litCol=mix(litCol,vec3(grey)*vec3(.963,.994,1.),local*.16);
+  litCol*=1.-local*mix(.135,.06,behind)*(1.-night*.56);
+  vec3 dayFog=vec3(.775,.861,.926);
   vec3 sunFog=mix(vec3(.86,.64,.50),vec3(.96,.78,.60),smoothstep(400.,2600.,dist));
   vec3 fogCol=mix(mix(dayFog,vec3(.95,.92,.85),creamy),vec3(.06,.11,.20),night);
   fogCol=mix(fogCol,sunFog,sunset*(1.-night));
   fogCol=mix(fogCol,vec3(.20,.26,.40),night*nearView);
-  // Physical linear-space ACES filmic tonemap: crisp architectural shadow depth + luminous sunlit ivory (zero gray lift!)
-  if(creamy<.5){
-    vec3 lin=pow(max(litCol,vec3(0.)),vec3(1.55));
-    lin=(lin*(2.51*lin+.03))/(lin*(2.43*lin+.59)+.14);
-    litCol=pow(clamp(lin,0.,1.),vec3(.68));
-  }
-  result=vec4(mix(litCol,fogCol,clamp(fog,0.,.48)),1.);
+  // Subtle filmic highlight rolloff so bright sunlit ivory facades stay crisp without clipping
+  vec3 over=max(litCol-.91,0.);
+  litCol-=over*over/(over+.24);
+  result=vec4(mix(litCol,fogCol,clamp(fog,0.,.85)),1.);
 }`;
 
 const cityGlassVert=`#version 300 es
@@ -2206,7 +2234,7 @@ in vec2 vUv;
 out vec4 result;
 uniform sampler2D leafTex;
 uniform vec3 eye,sunDir,sunColor,skyColor;
-uniform float night,creamy,time;
+uniform float night,creamy;
 void main(){
   float shade=vMeta.x,kind=vMeta.y,seed=vMeta.z;
   vec3 N=normalize(vNorm);
@@ -2220,27 +2248,30 @@ void main(){
     return;
   }
   vec4 tex=texture(leafTex,vUv);
-  float alpha=smoothstep(.18,.62,tex.a);
-  if(alpha<.04)discard;
+  if(tex.a<.337)discard;
   float hue=fract(seed*23.63);
   // Natural desaturated botanical aerial foliage (deep olive-forest -> sunlit leaf green, ZERO plastic neon lime!)
   vec3 tint=mix(vec3(.82,.90,.78),vec3(.98,.96,.76),hue);
-  vec3 c=tex.rgb*tint*shade/max(.64,tex.a);
+  vec3 c=tex.rgb*tint*shade/max(.68,tex.a);
   c*=skyColor*(.56+.28*hemi)+sunColor*(.14+.60*direct);
   float luma=dot(c,vec3(.299,.587,.114));
-  c=mix(vec3(luma),c,.88);
+  c=mix(vec3(luma),c,.86);
   c-=max(c-.82,0.)*.45;
   c*=mix(vec3(1.),vec3(.24,.35,.43),night);
   if(creamy>.5)c=mix(vec3(.74,.81,.70),vec3(.86,.89,.80),hemi);
   float dist=distance(eye,vPos);
-  float fog=smoothstep(1050.,4400.,dist)*.38;
+  float fog=smoothstep(1050.,4400.,dist)*.41+.31*smoothstep(180.,860.,dist)*(1.-smoothstep(600.,1180.,length(eye)));
+  float transmitting=pow(max(dot(normalize(vPos-eye),sunDir),0.),4.);
+  c+=vec3(.155,.107,.038)*transmitting*hemi*(1.-night);
   vec3 fogCol=mix(mix(vec3(.88,.93,.98),vec3(.95,.92,.85),creamy),vec3(.06,.11,.20),night);
-  result=vec4(mix(c,fogCol,fog),alpha);
+  fogCol=mix(fogCol,vec3(.902,.639,.458),step(1.32,sunColor.r));
+  result=vec4(mix(c,fogCol,fog),1.);
 }`;
 
-// High-resolution 896x896 (448px per species = 5.4x more leaf detail!) multi-leaf botanical canopy atlas.
+// Four small branch textures shaded from the inside out. The same premultiplied
+// mip chain feeds both city trees and avenue instances, even at street level.
 function createLeafClusterTexture(gl){
-  const S=448, cv=document.createElement("canvas");
+  const S=320, cv=document.createElement("canvas");
   cv.width=cv.height=S*2;
   const ctx=cv.getContext("2d");
   const sc=S/192;
@@ -2437,11 +2468,7 @@ function createCity3D(gl,pipeline){
     gl.uniform1f(treeProg.night,night);gl.uniform1f(treeProg.creamy,creamy);
     gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,leafTex);
     gl.uniform1i(treeProg.leafTex,0);
-    gl.disable(gl.BLEND);
-    gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE);
     culling.elements(mesh.trees,vp);
-    gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-    gl.enable(gl.BLEND);
   }
 
   function drawGlass(vp,eye,light,night,creamy){
@@ -5693,6 +5720,8 @@ ${bridgeGLSL}
 
 // CHC01 — architectural lighting follows the exported wing and parapet coordinates in metres.
 uniform int exteriorLook;
+uniform sampler2D reflectedSky;
+uniform vec2 panorama;
 uniform float golden;
 flat in vec2 paneSize;
 vec2 towerAxes(vec2 p){return vec2(dot(p,vec2(.93320964,.3593324)),dot(p,vec2(-.3593324,.93320964)));}
@@ -5738,7 +5767,7 @@ vec3 chcPane(vec3 N,vec3 V,float sunShare,vec2 p,out vec3 bloom){
    float folds=sin(uv.x*w*43.+seed*71.)*sin(uv.x*w*10.3)*mask;
    float litRoom=lit>0.?1.:0.;
    vec3 reflection=reflect(-V,N);
-   float fres=pow(clamp(1.-dot(N,V),0.,1.),3.);
+   float fres=pow(clamp(1.-abs(dot(N,V)),0.,1.),3.);
    vec3 land=textureLod(city,.5+(position.xz+reflection.xz*(position.y+4.)/max(.2,-reflection.y))/900.,3.15).rgb;
    vec3 env=mix(land*vec3(.48,.65,.75)+vec3(.055,.14,.2),skyLight(reflection)*vec3(.62,.79,.89),smoothstep(-.56,.13,reflection.y));
    // Reflected horizon and skylight, interrupted by a subtle skyline near the base of the glass.
@@ -5747,22 +5776,44 @@ vec3 chcPane(vec3 N,vec3 V,float sunShare,vec2 p,out vec3 bloom){
    vec3 apricot=mix(vec3(.176,.165,.224),mix(vec3(.985,.608,.316),vec3(.39,.479,.639),smoothstep(.015,.46,reflection.y)),above);
    env=mix(env*(.89+.15*above)+vec3(.035,.051,.062)*above,apricot,golden*.84);
    env+=vec3(1.,.78,.43)*streak*(.38+golden*.58)*sunShare;
+   if(panorama.y>.5&&night<.95){
+      vec2 coords=vec2(fract(.5+atan(reflection.x,-reflection.z+.00001)*.15915494-panorama.x),
+                       clamp(.5-asin(clamp(reflection.y,-1.,1.))*.31830989,.013,.987));
+      float blur=clamp(1.63+max(fw.x,fw.y)*3.4+rail*.54,1.63,4.2);
+      vec3 sceneRGB=textureLod(reflectedSky,coords,blur).rgb;
+      vec3 polarized=sceneRGB*mix(vec3(.72,.91,.997),vec3(1.03,.756,.515),golden);
+      float skyBand=.54+.16*smoothstep(-.18,.16,reflection.y);
+      env=mix(env,polarized,(skyBand+.10*fres)*(1.-.47*golden));
+   }
    vec3 fabric=mix(vec3(.61,.60,.544),vec3(.844,.787,.672),seed)*(.68+.23*uv.y+.11*folds);
    vec3 room=mix(vec3(.051,.106,.13)*(.75+.55*seed)+.031*slat,fabric,curtain*.78);
    room+=vec3(.055,.075,.093)*smoothstep(.44,.56,uv.y);
-   vec3 day=mix(room,env,clamp(.39+fres*.46+seed*.145,.18,.91));
+   vec3 day=mix(room,env,clamp(.467+fres*.38+seed*.116,.18,.91));
    day+=vec3(.083,.084,.060)*sunShare*(.42+.58*seed);
-   day*=ao*(1.-.18*back)*(.86+.14*sunShare);
+   float reveal=exp(-10.*min(edge.x,edge.y));
+   day*=ao*(1.-.19*back)*(.87+.13*sunShare)*(1.-.16*reveal);
+   day+=vec3(.020,.049,.065)*(.4+.6*uv.y);
    if(rail>.5){
       day=mix(vec3(.065,.205,.24),env*vec3(.65,.87,.95),.43+fres*.36);
-      day+=vec3(.146,.17,.17)*uv.y;
+      day+=vec3(.125,.169,.17)*uv.y;
+      day=day*(.81+.16*uv.y)+vec3(.044,.097,.096)*(.47+.53*sunShare);
+      day+=vec3(.42,.42,.37)*softLine((1.-uv.y)*size.y,.026,fw.y*.59);
    }
-   float key=fract(seed*27.9);
+   // Lamps, partly drawn curtains and darker lower reveals. Keep the groups still during zoom.
+   float key=fract(seed*12.927);
+   float privacy=fract(seed*34.317);
+   float veil=smoothstep(.21,.67,privacy)*curtain;
+   float recess=1.-smoothstep(.23,.73,uv.y);
+   float lampGlow=max(0.,1.-length((uv-vec2(.15+.7*fract(seed*7.31),.77))*vec2(1.78,1.46)));
+
    vec3 lamp=mix(vec3(1.,.593,.27),vec3(1.,.901,.724),key);
    lamp*=.925+.16*fract(seed*118.78);
    if(fract(seed*12.4)>.905)lamp=vec3(.78,.887,1.);
    float bulk=1.-smoothstep(.00,.20,edge.y);
-   float inside=(.66+.39*fract(seed*18.6))*(.74+.28*uv.y+.08*curtain+.07*folds);
+   float intensity=.70+.45*fract(seed*8.17);
+   float inside=intensity*(.685+.26*uv.y+.12*lampGlow-.1*recess+.057*folds);
+   inside*=1.-.39*veil;
+   inside+=.15*lampGlow*lampGlow*mask;
    inside*=.77+.23*ao;
    vec3 evening=vec3(.046,.109,.163)*(.65+.46*seed)+.09*env;
    if(rail>.5){
@@ -5770,6 +5821,9 @@ vec3 chcPane(vec3 N,vec3 V,float sunShare,vec2 p,out vec3 bloom){
       evening+=amber*(.045+.16*seed)*uv.y;
    }else{
       vec3 warm=lamp*inside;
+      float valance=1.-smoothstep(.044,.098+fw.y*.34,1.-uv.y);
+      warm*=1.-.18*valance*mask;
+      warm+=vec3(.07,.073,.081)*veil*litRoom;
       if(shop){
          float verticals=.8+.2*smoothstep(.06,.11,abs(fract(uv.x*3.)-.5));
          float strip=softLine(uv.y-.848,.019,fw.y*.59/size.y);
@@ -5831,17 +5885,22 @@ vec3 chcSurface(vec3 c,vec3 N,float sunShare,out vec3 bloom){
   float under=1.-smoothstep(11.56,17.42,abs(p.y));
   float recess=inner*under;
   vec3 day=c;
-  float footAO=.80+.20*smoothstep(0.,2.4,y);
   if(finish==4){
-     day*=vec3(1.035,1.020,.985)*footAO;
-     day*=1.-(.26*eave+.12*recess)*high*face;
-     day+=vec3(.082,.062,.028)*max(0.,dot(N,sunDir))*sunShare;
-  }else if(finish==5){
-     day*=footAO*(high>.25?vec3(.94,.975,.980)*(.96-.14*eave):vec3(1.));
-  }else if(finish==7) day=day*.78+vec3(.026,.034,.038);
+     float skyAccess=smoothstep(1.,53.,y);
+     float innerCorner=exp(-abs(abs(p.x)-9.33)*2.45)*under;
+     float recessShade=.134*recess+.163*innerCorner;
+     float soffit=clamp(-N.y,0.,1.);
+     day*=vec3(1.028,1.005,.964)*(.97+.064*skyAccess);
+     day*=1.-(.287*eave+recessShade)*high*face-.158*soffit;
+     day+=mix(vec3(.067,.051,.036),vec3(.055,.051,.044),skyAccess)*face*(.84-.5*recess);
+     day+=vec3(.019,.017,.012)*softLine(level-.22,.024,yy)*high*face;
+     day+=vec3(.056,.041,.018)*max(0.,dot(N,sunDir))*sunShare;
+  }else if(finish==5&&high>.25){
+     day*=vec3(.91,.954,.957)*(.96-.12*eave);
+  }else if(finish==7) day=day*.83+vec3(.032,.04,.044);
   if(golden>.5){
     vec3 reflection=vec3(.137,.123,.092)*(.51+.43*smoothstep(5.,46.,y));
-    return day+reflection*tint.rgb+vec3(.048,.021,.004)*face*eave*high;
+    return day+reflection*tint.rgb*(1.18-.29*smoothstep(-44.,36.,p.x))+vec3(.053,.030,.012)*face*eave*high;
   }
   if(night<.001)return day;
   vec3 shade=mix(day,vec3(.196,.267,.396)*tint.rgb*(.91+.17*N.y),night);
@@ -5965,7 +6024,15 @@ void main(){
   float lamp=pow(max(dot(r,normalize(vec3(.55,.72,-.42))),0.),mix(10.,90.,gloss));
   c=mix(c,sky,gloss*(fresnel*.75+.05));
   c+=gloss*(sun*.42+lamp*.24)*vec3(1.,.95,.88);
-  c=exteriorLook==1?siteLight(c,towerAxes(position.xz)):c*mix(1.,.80,night);
+  if(exteriorLook==0&&selected>0.&&selected<.15){
+     float upward=smoothstep(.65,.96,m.y);
+     float oak=smoothstep(.045,.195,c.r-c.b)*upward;
+     float grazing=1.-clamp(dot(v,m),0.,1.);
+     c=(c-vec3(.43))*1.046+.432;
+     c=mix(c,c*vec3(.994,1.034,1.073),oak);
+     c+=vec3(.076,.087,.104)*upward*(.24+.76*grazing)*(.45+.55*gloss);
+   }
+   c=exteriorLook==1?siteLight(c,towerAxes(position.xz)):c*mix(1.,.80,night);
   if(sunOn>.5) c*=skyColor+sunColor*.78*sunOnFace();
   result=vec4(mix(c,mark,selected),1.);
   return;
@@ -5980,15 +6047,14 @@ void main(){
   return;
  }
  if(textured==1){
-  // painted foliage with smooth sub-pixel alpha-to-coverage edge (zero jagged cutout!)
+  // painted anime foliage: already shaded in the picture, only dimmed at night
   vec4 t=texture(leafMap,tex);
-  float fa=smoothstep(.18,.62,t.a);
-  if(fa<.04) discard;
+  if(t.a<.4) discard;
   if(glowPass==1){result=vec4(0.,0.,0.,1.);return;}
   vec3 c=t.rgb*mix(.93,.34,night)*mix(vec3(1.),vec3(.77,.86,1.20),night);
-  c=mix(c,vec3(dot(c,vec3(.30,.58,.12))),.20);
+  c=mix(c,vec3(dot(c,vec3(.30,.58,.12))),.22);
   if(sunOn>.5) c*=skyColor+sunColor*.45*sunlit(position,sunDir);
-  result=vec4(mix(c,mark,selected*.7),fa);
+  result=vec4(mix(c,mark,selected*.7),1.);
   return;
  }
  vec3 norm=finish==8?normalize(cross(dFdx(position),dFdy(position))):normalize(n);
@@ -6037,6 +6103,7 @@ uniform vec3 mapEye;
 in vec3 position; in vec2 tex; in vec3 n; out vec4 result;
 uniform sampler2D img;
 uniform sampler2D creamBase;
+uniform sampler2D fieldNoise;
 uniform vec4 creamExtent;
 uniform int outer;
 uniform int cream;
@@ -6053,8 +6120,7 @@ void main(){
    result=vec4(t.rgb*mix(vec3(1.),vec3(.34,.52,.64),night)*mix(vec3(1.),vec3(1.08,.93,.77),golden),t.a);
    return;
  }
- // Silky trilinear + 16x Anisotropic sampling (zero negative-bias shimmer, zero JPEG noise amplification!)
- vec3 c=texture(img,tex,-.10).rgb;
+ vec3 c=texture(img,tex,-.41).rgb;
  if(cream==1){
    c=texture(creamBase,(position.xz-creamExtent.xy)/creamExtent.zw).rgb;
    float y=dot(c,vec3(.299,.587,.114));
@@ -6063,34 +6129,46 @@ void main(){
  }
  if(cream==0){
    float local=1.-smoothstep(185.,820.,length(position.xz));
-   c=mix(c,min(vec3(1.),c*1.04),local);
+   c=mix(c,min(vec3(1.),c*1.05),local);
    float gray=dot(c,vec3(.263,.638,.099));
-   vec3 graded=mix(vec3(gray),c,1.14)*vec3(1.01,1.05,.98);
-   graded=clamp((graded-.34)*1.10+.36,.02,1.);
-   if(outer==3)graded=mix(graded,vec3(gray),.10)*vec3(1.00,1.04,1.01);
-   if(outer==2)graded*=vec3(1.02,1.05,1.00);
-   c=mix(c,graded,.92-.58*local);
+   // Bright, fresh sunlit Hanoi morning satellite vibrancy (crisp lush spring-green fields & clean horizon)
+   vec3 graded=mix(vec3(gray),c,1.12)*vec3(1.03,1.08,.99);
+   graded=clamp((graded-.32)*1.10+.36,.02,1.);
+   if(outer==3)graded=mix(graded,vec3(gray),.12)*vec3(1.00,1.05,1.02);
+   if(outer==2)graded*=vec3(1.03,1.06,1.00);
+   c=mix(c,graded,.92-.66*local);
  }
  // relief: slopes facing the sun brighten, the others fall into shade
  float slope=dot(normalize(n),normalize(vec3(-.75,.95,.53)))-.718;
- c*=clamp(1.+slope*(cream==1?.75:1.05),.55,1.35);
- // Smooth, velvet multi-octave botanical parkland turf over raw satellite grass near CHC01 (replaces blurry low-res aerial smudges!)
- float yard=1.-smoothstep(160.,540.,length(position.xz));
- float grass=smoothstep(-.022,.062,c.g-max(c.r*.96,c.b));
- vec2 gp=position.xz;
- float m1=.5+.5*sin(gp.x*.052+gp.y*.037)*cos(gp.y*.048-gp.x*.029);
- float m2=.5+.5*sin(gp.x*.19-gp.y*.14+m1*2.1);
- float fineM=.5+.5*sin(gp.x*.72+gp.y*.58)*cos(gp.x*.61-gp.y*.83);
- float detail=1.-smoothstep(.10,.95,length(fwidth(gp)));
- vec3 meadow=mix(vec3(.235,.405,.185),vec3(.345,.505,.225),m1*.62+m2*.38);
- meadow=mix(meadow,vec3(.415,.535,.250),smoothstep(.62,.92,m2)*.26);
- meadow*=.96+.08*fineM*detail;
- c=mix(c,meadow,grass*yard*.74*(1.-float(cream)));
+ c*=clamp(1.+slope*(cream==1?.75:1.05),.55,1.38);
+ // Ground cover in the open land facing CHC01. Satellite roads, structures, water
+ // and the original map remain visible beyond the verge and at aerial scale.
+ vec2 fieldXZ=vec2(dot(position.xz,vec2(.93320964,.3593324)),dot(position.xz,vec2(-.3593324,.93320964)));
+ float yard=(1.-smoothstep(152.,341.,length(position.xz)))*(1.-smoothstep(340.,840.,length(mapEye.xz)));
+ vec2 gx=dFdx(fieldXZ),gy=dFdy(fieldXZ);
+ if(cream==0 && outer==0 && yard>.002){
+   vec3 large=textureGrad(fieldNoise,fieldXZ*.0102,gx*.0102,gy*.0102).rgb;
+   vec2 grainUV=mat2(.64,.77,-.77,.64)*fieldXZ;
+   vec3 small=textureGrad(fieldNoise,grainUV*.078,mat2(.64,.77,-.77,.64)*gx*.078,mat2(.64,.77,-.77,.64)*gy*.078).rgb;
+   float leaf=smoothstep(-.015,.06,c.g-max(c.r,c.b));
+   float apron=smoothstep(51.6,54.,-fieldXZ.y)*(1.-smoothstep(99.,153.,-fieldXZ.y))*(1.-smoothstep(122.,182.,abs(fieldXZ.x)));
+   float green=smoothstep(.08,.23,c.g)*(1.-smoothstep(.075,.19,c.b-c.g));
+   float mask=yard*mix(leaf*.42,green*.935,apron);
+   float grassTone=clamp(.22+.51*large.r+.29*(large.g-.48)+.20*(small.g-.5),.04,.94);
+   vec3 turf=mix(vec3(.121,.223,.115),vec3(.413,.549,.256),grassTone);
+   float dry=smoothstep(.585,.82,large.r*.61+large.g*.29+small.r*.19);
+   turf=mix(turf,vec3(.469,.466,.281),dry*.74);
+   turf*=.86+.24*small.g+.14*(small.b-.5)+.22*(large.b-.5);
+   float verge=exp(-.45*abs(fieldXZ.y+53.8));
+   turf=mix(turf,turf*vec3(.72,.87,.8),verge*.82);
+   c=mix(c,turf,mask);
+ }
  c*=mix(vec3(1.),vec3(.28,.48,.60),night);
  c*=mix(vec3(1.),vec3(1.10,.95,.82),golden);
- // Keep the entire Thanh Ha urban core crystal-clear; gentle atmospheric horizon only far beyond 1450m!
- float haze=smoothstep(1450.,6800.,length(position.xz))*(1.-smoothstep(2000.,4200.,length(mapEye.xz)));
- c=mix(c,mix(vec3(.88,.94,.985),vec3(.18,.225,.308),night),haze*.38);
+ float groundDepth=length(mapEye-position);
+ float lowView=1.-smoothstep(.32,.79,abs(mapEye.y-position.y)/max(.1,groundDepth));
+ float haze=(smoothstep(850.,5550.,groundDepth)+lowView*.24*smoothstep(240.,1140.,groundDepth))*(1.-smoothstep(1800.,3800.,length(mapEye.xz)));
+ c=mix(c,mix(vec3(.88,.93,.98),vec3(.19,.228,.308),night),haze*.44);
  c=mix(c,vec3(.92,.66,.48),haze*golden*.30);
  float alpha=1.;
  if(outer==1){alpha=1.-smoothstep(32000.,45000.,length(position.xz));}
@@ -6434,35 +6512,39 @@ function base64Bytes(text){
   return out;
 }
 
-// Exact native physical-pixel canvas sizing (ZERO fractional Chrome compositor moire!).
-// Supersampling (SSAA) & FXAA 3.11 happen cleanly inside the WebGL2 post-process pipeline!
+// A stable, bounded backing buffer. Keep render targets fixed during a gesture
+// unless multiple frames miss budget. A tap alone never changes resolution.
 function createResolution(touch) {
   const limited = navigator.deviceMemory && navigator.deviceMemory <= 4;
   let previous = 0, until = 0, cost = 1, busy = 0, fast = 0, penalty = 0, lastChange = 0;
-  return function(width, height, moving, now) {
+  let pinchUntil=0;
+  return function resolution(width, height, moving, now, pinch, ultra) {
+    if(pinch)pinchUntil=now+460;
     const w = Math.max(1,width), h = Math.max(1,height), area=w*h;
     const mobile = touch || w < 716, compact=mobile && Math.min(w,h)<600;
-    const cap = (limited ? 3.2 : compact ? 4.4 : mobile ? 5.8 : 10.0)*1e6;
-    const nativeDpr = Math.max(1, Math.min(devicePixelRatio || 1, 3));
-    const maxRatio=Math.min(Math.sqrt(cap/area),4096/Math.max(w,h),nativeDpr);
+    const cap = (limited ? 1.66 : compact ? (ultra?2.90:2.35) : mobile ? (ultra?4.20:3.28) : (ultra?7.6:3.9))*1e6;
+    const maxRatio=Math.min(Math.sqrt(cap/area),4096/Math.max(w,h),
+      Math.max(1.5,Math.min(devicePixelRatio||1,compact?(ultra?3:2.65):2)));
     if(moving) {
       const elapsed=now-previous;
       if(previous && elapsed>0 && elapsed<500) {
-        cost = .82*cost + .18*Math.min(elapsed/16.67,3.5);
-        busy = cost>1.45 ? busy+1 : 0;
-        fast = cost<1.12 ? fast+1 : 0;
-        if(busy>=4 && penalty<2 && now-lastChange>280) {
+        cost = .80*cost + .20*Math.min(elapsed/16.67,3.5);
+        busy = cost>1.29 ? busy+1 : 0;
+        fast = cost<1.08 ? fast+1 : 0;
+        if(busy>=4 && penalty<3 && now-lastChange>380) {
           penalty++;busy=fast=0;lastChange=now;
-        } else if(fast>54 && penalty>0 && now-lastChange>900) {
+        } else if(fast>78 && penalty>0 && now-lastChange>1400) {
           penalty--;busy=fast=0;lastChange=now;
         }
       } else {cost=1;busy=fast=0;}
-      previous=now;until=now+130;
+      previous=now;until=now+(mobile?350:205);
     } else previous=0;
-    if(now>=until) return maxRatio;
-    const budget=(limited?1.95:compact?2.55:mobile?3.35:8.5)*1e6;
-    const base=Math.min(maxRatio,Math.sqrt(budget/area));
-    return Math.min(maxRatio, Math.max(Math.min(maxRatio,mobile?1.45:1.0),base*[1,.90,.82][penalty]));
+    resolution.settled=now>=until;
+    if(resolution.settled)return maxRatio;
+    const pinchActive=mobile&&now<pinchUntil;
+    const budget=(limited?.65:compact?.91:pinchActive?.749:mobile?.97:3.3)*1e6;
+    const base=Math.min(maxRatio,Math.sqrt(budget/area),compact?1.74:mobile?1.13:1.65);
+    return Math.min(maxRatio, Math.max(Math.min(mobile?.695:1,base),base*[1,.845,.7,.60][penalty]));
   };
 }
 
@@ -6474,12 +6556,11 @@ function createView(canvas,modelData,ground,roofMeta){
   let assetVersion=0;
   const onAssetReady=()=>{assetVersion++;roofMeta?.onAssetReady?.()};
   const resolution=createResolution(isMobile);
-  // ALWAYS keep hardware MSAA antialiasing ON for razor-sharp architectural edges on iPhone, iPad & PC!
-  const useAA=true;
+  const useAA=!isMobile; // Touch uses supersampling at rest, cached exterior uses its own MSAA.
   const gl=canvas.getContext("webgl2",{antialias:useAA,alpha:false,depth:true,powerPreference:"high-performance"});
   if(!gl)throw Error("Trình duyệt này chưa bật WebGL 2.");
   const anisoExt=gl.getExtension("EXT_texture_filter_anisotropic");
-  const maxAniso=anisoExt?Math.min(16,gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
+  const maxAniso=anisoExt?Math.min(isMobile?8:16,gl.getParameter(anisoExt.MAX_TEXTURE_MAX_ANISOTROPY_EXT)):0;
   const resizeCv=document.createElement("canvas");
   const resizeCtx=resizeCv.getContext("2d");
   function uploadScaled(source,w,h,maxDim){
@@ -6528,8 +6609,36 @@ function createView(canvas,modelData,ground,roofMeta){
 
   const detail=surfaceTexture(gl),garden=createGarden(gl,ground.garden,ground.things),city3d=createCity3D(gl,pipeline),district=createDistrict(gl,pipeline,city3d,ground.district);
   const region=createRegion(gl,pipeline,ground.atlas,heightAt,isMobile);
-  const mesh=pipeline(meshFrag,["golden","orbiting","grain","city","finish","exteriorLook","approach","vp","model","tint","emit","eye","night","selected","mark","pure","beam","textured","leafMap","glowPass","gloss","time","order","sunOn","sunDir","sunColor","skyColor","sunView","sunMap","holeOn","holeFrame","holeMin","holeMax","plotMode","plotCount","plot"]);
-  const map=pipeline(mapFrag,["golden","mapEye","vp","model","img","creamBase","creamExtent","outer","cream","night","patchOnly","showWater"]);
+  const mesh=pipeline(meshFrag,["reflectedSky","panorama","golden","orbiting","grain","city","finish","exteriorLook","approach","vp","model","tint","emit","eye","night","selected","mark","pure","beam","textured","leafMap","glowPass","gloss","time","order","sunOn","sunDir","sunColor","skyColor","sunView","sunMap","holeOn","holeFrame","holeMin","holeMax","plotMode","plotCount","plot"]);
+  // One tile of filtered, periodic noise for the grass, baked once and shared by all views.
+  function meadowTexture(){
+    const size=256,texels=new Uint8Array(size*size*4);
+    let key=123197;const rnd=()=>((key=Math.imul(1664525,key)+1013904223>>>0)/4294967296);
+    for(let ch=0;ch<3;ch++){
+      const samples=new Float32Array(size*size);
+      for(const [n,gain] of [[4,.55],[8,.25],[16,.13],[32,.07]]){
+        const cells=Math.min(size,n*(ch===0?1:ch===1?6:40));
+        const grid=Float32Array.from({length:cells*cells},rnd);
+        const lo=new Uint16Array(size),hi=new Uint16Array(size),frac=new Float32Array(size);
+        for(let j=0;j<size;j++){const v=j*cells/size,d=v-Math.floor(v);lo[j]=v|0;hi[j]=(lo[j]+1)%cells;frac[j]=d*d*(3-2*d)}
+        for(let y=0;y<size;y++){
+          const A=lo[y]*cells,B=hi[y]*cells;
+          for(let x=0;x<size;x++){
+            const s=grid[A+lo[x]]*(1-frac[x])+grid[A+hi[x]]*frac[x];
+            const t=grid[B+lo[x]]*(1-frac[x])+grid[B+hi[x]]*frac[x];
+            samples[y*size+x]+=gain*(s+(t-s)*frac[y]);
+          }
+        }
+      }
+      for(let i=0;i<size*size;i++){texels[4*i+ch]=Math.max(0,Math.min(255,128+295*(samples[i]-.5)));texels[4*i+3]=255}
+    }
+    const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,size,size,0,gl.RGBA,gl.UNSIGNED_BYTE,texels);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+    gl.generateMipmap(gl.TEXTURE_2D);return texture;
+  }
+  const meadow=meadowTexture();
+  const map=pipeline(mapFrag,["fieldNoise","golden","mapEye","vp","model","img","creamBase","creamExtent","outer","cream","night","patchOnly","showWater"]);
   const sky=pipeline(skyFrag,["golden","invVp","eye","time","night","creamy","sunDir","skyPano","useSkyPano","skyYaw","regional","moonDir"],skyVertex);
   const hill=pipeline(hillFrag,["vp","eye"],hillVertex);
   let hills=null;
@@ -6574,7 +6683,8 @@ void main(){
     const shown=[];
     for(const road of roads){
       const p=project([road.x,.4,road.z]);
-      if(p[2]<-1||p[2]>1||p[0]<10||p[0]>w-10||p[1]<66||p[1]>h-20)continue;
+      if(p[2]<-1||p[2]>1||p[0]<10||p[0]>w-10||p[1]<72||p[1]>h-28)continue;
+      if(/^ngõ\s*\d/i.test(road.name)&&w<1000)continue;
       if(behindHill([road.x,heightAt(road.x,road.z)+14,road.z]))continue;
       shown.push({road,x:p[0],y:p[1]});
     }
@@ -6593,6 +6703,7 @@ void main(){
       const c=Math.abs(Math.cos(angle)),s=Math.abs(Math.sin(angle));
       const ex=(c*(sign.width-6)+s*14)/2,ey=(s*(sign.width-6)+c*14)/2;
       const box=[x-ex,y-ey,x+ex,y+ey];
+      if(box[1]<74||box[0]<8||box[2]>w-10||box[3]>h-38)continue;
       if(taken.some(a=>a[0]<box[2]&&a[2]>box[0]&&a[1]<box[3]&&a[3]>box[1]))continue;
       taken.push(box);
       gl.bindTexture(gl.TEXTURE_2D,sign.texture);
@@ -6689,9 +6800,18 @@ function chcGlazing(pos,name,finish){
       l=Math.min(l,u);r=Math.max(r,u);b=Math.min(b,pos[k+1]);t=Math.max(t,pos[k+1]);zz=Math.min(zz,z);zz1=Math.max(zz1,z);
     }
     const front=(r-l)>(zz1-zz),w=Math.max(r-l,zz1-zz,.01),height=Math.max(t-b,.01);
-    const v=Math.sin((l+r)*18.272+(t+b)*54.36+(zz1+zz)*72.431)*19266.514;
-    const seed=.001+.998*(v-Math.floor(v));
-    const on=finish===1&&(name.startsWith('Lit')||b<4.3||(seed*83.19)%1<.51);
+    // Rooms on a landing share a soft colour bias, but light switches are independent.
+    // Work in local building space, independent of camera orientation and frame time.
+    const level=Math.max(1,Math.floor(((t+b)*.5-4.8)/3.3)+2);
+    const face=front?(zz+zz1<0?0:1):(l+r<0?2:3);
+    const mid=front?(l+r)*.5:(zz+zz1)*.5;
+    const rand=x=>{const v=Math.sin(x*13.867+level*34.522+face*18.1)*16130.275;return v-Math.floor(v)};
+    const home=Math.floor((mid+43.5)/5.9);
+    const family=rand(home+19.7);
+    const pane=rand(Math.round(mid*5)+.43);
+    const seed=.002+.996*(.64*family+.36*pane);
+    const occ=.584+(family-.35)*.40+(name.startsWith("Lit")?.11:0);
+    const on=finish===1&&(b<4.3||rand(Math.round(mid*4)+.65*home+1.7)<occ);
     for(let k=j;k<j+72;k+=3){
       const u=pos[k]*c+pos[k+2]*s,z=pos[k+2]*c-pos[k]*s;
       uvs[2*k/3]=(front?u-l:z-zz)/w;uvs[2*k/3+1]=(pos[k+1]-b)/height;
@@ -6799,7 +6919,7 @@ function chcGlazing(pos,name,finish){
         gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([220,218,210,255]));
         const start=bin+(bv.byteOffset??0);
         const blob=new Blob([viewBytes.subarray(start,start+bv.byteLength)],{type:image.mimeType});
-        const cap=apartment?(isPhone?1536:2048):maxTexDim;
+        const cap=apartment?(isMobile?896:1536):maxTexDim;
         if(apartment)detailedSources.set(texture,image.hd||blob);
         leafTasks.push(async()=>{
           const bitmap=await createImageBitmap(blob,{premultiplyAlpha:"none"});
@@ -6859,7 +6979,7 @@ function chcGlazing(pos,name,finish){
     }
     return runBatched(leafTasks,isMobile?2:5);
   }
-  const initialLeafReady=ingestGlb(modelData,2048);
+  const initialLeafReady=ingestGlb(modelData,isPhone?1280:isTouch?1536:2048);
   floors.sort((a,b)=>a.level-b.level);
   modelHeight=context.find(g=>g.role==="roof")?.box.max.y??67;
   const shaft=new Box3();floors.filter(g=>g.level>=4).forEach(g=>shaft.union(g.box));
@@ -6868,7 +6988,7 @@ function chcGlazing(pos,name,finish){
   const loadedFamilies=new Set([...units,...cutBase].map(g=>g.family).filter(Boolean));
   async function addCutaway(family,bytes){
     if(loadedFamilies.has(family))return;
-    await ingestGlb(bytes,2048);
+    await ingestGlb(bytes,isPhone?1024:isTouch?1280:2048);
     loadedFamilies.add(family);
     lastShadow="";
     onAssetReady?.();
@@ -6878,13 +6998,7 @@ function chcGlazing(pos,name,finish){
   function imageTexture(src,maxDim=0){
     return new Promise((resolve,reject)=>{
       const img=new Image();
-      img.decoding="async";
-      img.onload=async()=>{
-        try{if(img.decode)await img.decode();}catch{}
-        // Defer GPU upload by one frame when dragging so 4K background tiles never cause touch hitch!
-        if(lastMovingAt&&performance.now()-lastMovingAt<180){
-          await new Promise(r=>setTimeout(r,200));
-        }
+      img.onload=()=>{
         const texture=gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D,texture);
         uploadScaled(img,img.naturalWidth,img.naturalHeight,maxDim);
@@ -6977,7 +7091,7 @@ function chcGlazing(pos,name,finish){
     });
     const ang=(roofMeta.angle??-21.0592)*Math.PI/180,ex=Math.cos(ang),en=Math.sin(ang),nx=-en,nn=ex;
     const natW=img.naturalWidth||2048,natH=img.naturalHeight||879;
-    const CW=Math.min(natW,2048),CH=Math.round(CW*natH/natW);
+    const CW=Math.min(natW,isPhone?1536:2048),CH=Math.round(CW*natH/natW);
     const pt3=(u,v)=>{const lu=(u-.5)*ROOF_W,lv=(.5-v)*ROOF_H;return [lu*ex+lv*nx,ROOF_Y,-(lu*en+lv*nn)];};
     const [p0,p1,p2,p3]=[pt3(0,0),pt3(1,0),pt3(1,1),pt3(0,1)];
     const quad=geometry([
@@ -7058,17 +7172,17 @@ function chcGlazing(pos,name,finish){
     };
     roofOverlay={quad,tex,paint,drawn:false,lastHeading:0,lastHover:null};
   }
-  // Keep FULL 4K near satellite + crisp 2K mid/far on iPhone & iPad (ultra-sharp close-up + fast VRAM!)
-  const tileMaxDim=key=>isMobile?(key==="near"?4096:key==="ultra"?1536:2048):0;
-  const osmMaxDim=key=>isMobile?(key==="near"||key==="mid"?2048:1024):0;
-  function panoTexture(src,maxDim=0){
+  const tileMaxDim=key=>isMobile?(key==="near"?2048:key==="mid"||key==="far"?(isPhone?1792:2048):isPhone?1024:1536):0;
+  const osmMaxDim=key=>isPhone?(key==="near"?1536:1024):isTouch?1536:0;
+  function panoTexture(src,maxDim=0,reflection=false){
     return new Promise((resolve,reject)=>{
       const img=new Image();
       img.onload=()=>{
         const texture=gl.createTexture();
         gl.bindTexture(gl.TEXTURE_2D,texture);
         uploadScaled(img,img.naturalWidth,img.naturalHeight,maxDim);
-        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        if(reflection)gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,reflection?gl.LINEAR_MIPMAP_LINEAR:gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
         gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -7086,19 +7200,17 @@ function chcGlazing(pos,name,finish){
     if(arPanoCache.has(id))return arPanoCache.get(id);
     const entry={tex:null};
     arPanoCache.set(id,entry);
-    const cap=Math.min(maxTex,isPhone?4096:6144);
+    const cap=Math.min(maxTex,isPhone?2048:isTouch?3072:6144);
     panoTexture(src,cap).then(t=>{entry.tex=t;onAssetReady?.();}).catch(()=>{});
     return entry;
   }
   async function loadBlock(spec){
-    const texture=await imageTexture(spec.image,0),[x,z,w,h]=spec.bounds;
-    blockPatch={...terrain(x,z,w,h,0,isMobile?16:24),texture};
+    const texture=await imageTexture(spec.image,isPhone?1536:0),[x,z,w,h]=spec.bounds;
+    blockPatch={...terrain(x,z,w,h,0,isMobile?12:24),texture};
   }
   async function tile(spec,key,level){
     const [x,z,w,h]=spec.bounds, y=-.34+level*.025;
-    // ALWAYS load full 4K satellite imagery for near/mid/far on iPhone, iPad & PC (zero blurry mobile downscale!)
-    const src=(isMobile&&key==="ultra"&&spec.touch)?spec.touch:spec.image;
-    const textures=[await imageTexture(src,tileMaxDim(key))];
+    const textures=[await imageTexture(isMobile&&spec.touch||spec.image,tileMaxDim(key))];
     const g=terrain(x,z,w,h,y,cellsFor(w));
     return {...g,key,textures,bounds:spec.bounds,outer:key==="ultra"||key==="cream"};
   }
@@ -7107,8 +7219,7 @@ function chcGlazing(pos,name,finish){
   let sheets=[],waterKind=null;
   async function sheet([key,span,inner,fine,opacity]){
     const h=span/2;
-    const src=(isMobile&&key==="ultra"&&ground[key].touchOsm)?ground[key].touchOsm:ground[key].osm;
-    const texture=await imageTexture(src,osmMaxDim(key));
+    const texture=await imageTexture(isMobile&&ground[key].touchOsm||ground[key].osm,osmMaxDim(key));
     const g=terrain(-h,-h,span,span,0,cellsFor(span));
     const next=sheetSpecs.find(t=>t[0]===fine);
     return {...g,key,halfSpan:h,inner,fineHalf:next?next[1]/2:0,fineInner:next?next[2]:.74,opacity,texture};
@@ -7159,8 +7270,8 @@ function chcGlazing(pos,name,finish){
     .then(()=>Promise.all([
       loadBlock(ground.project),
       loadRoofPlan(),
-      ground.skyPano?panoTexture(ground.skyPano,isPhone?3072:0).then(t=>{skyPanoTex=t;onAssetReady?.();}).catch(()=>{}):Promise.resolve(),
-      imageTexture(ground.waterKind,0).then(t=>{waterKind=t;}),
+      ground.skyPano?panoTexture(ground.skyPano,isPhone?1536:0,true).then(t=>{skyPanoTex=t;onAssetReady?.();}).catch(()=>{}):Promise.resolve(),
+      imageTexture(ground.waterKind,isMobile?512:0).then(t=>{waterKind=t;}),
       tile(ground.near,"near",3).then(registerMap),
       tile(ground.mid,"mid",2).then(registerMap),
       sheet(sheetSpecs[3]).then(registerSheet),
@@ -7290,7 +7401,7 @@ function chcGlazing(pos,name,finish){
         const from=start+(bv.byteOffset??0);
         waits.push(createImageBitmap(new Blob([bytes.subarray(from,from+bv.byteLength)],{type:image.mimeType}),{premultiplyAlpha:"none"}).then(bitmap=>{
           gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,texture);
-          uploadScaled(bitmap,bitmap.width,bitmap.height,0);
+          uploadScaled(bitmap,bitmap.width,bitmap.height,isPhone?1024:isTouch?1536:0);
           gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
           gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
           gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -7423,7 +7534,7 @@ function chcGlazing(pos,name,finish){
       gl.uniform2f(mesh.order,shadowPass?0:camera.near,i.rank*.0015);
       // a furnished apartment keeps its own materials: only a faint tint marks it
       gl.uniform3fv(mesh.mark,!isSelected&&status?.wash?status.color:[.99,.74,.24]);
-      gl.uniform1f(mesh.selected,isSelected ? (group.detailed ? .07 : .42) : status?.wash??0);
+      gl.uniform1f(mesh.selected,isSelected ? (group.detailed ? .027 : .42) : status?.wash??0);
       gl.uniform1i(mesh.finish,i.finish??0);
       if(i.approach)gl.uniform1i(mesh.approach,1);
       gl.uniform1i(mesh.textured,i.water?3:i.leaf?(i.gloss===undefined?1:2):0);
@@ -7503,8 +7614,7 @@ void main(){
   }
 
   // ── hour of the day: a shadow picture seen from the sun, shade on the ground, the colour of the light ──
-  // Static shadow map is cached once per sun angle (0 ms/frame during orbit!) -> keep ultra-sharp 2K/3K!
-  const SHADOW_SIZE=isPhone?2048:3072,SHADOW_HALF=210;
+  const SHADOW_SIZE=isPhone?1536:2048,SHADOW_HALF=210;
   function depthTexture(size){
     const t=gl.createTexture();
     gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);
@@ -7540,8 +7650,8 @@ void main(){
     const high=step(2,28,sun.altitude),up=step(-1,6,sun.altitude);
     if(golden)return {dir,view:sunMatrix,up:sun.up,strength:.76,reach,
       color:[1.48,.865,.41],sky:[.723,.681,.697]};
-    if(standard)return {dir,view:sunMatrix,up:sun.up,strength:.78,reach,
-      color:[1.28,1.16,.98],sky:[.64,.76,.90]};
+    if(standard)return {dir,view:sunMatrix,up:sun.up,strength:.72,reach,
+      color:[1.16,1.06,.92],sky:[.69,.78,.88]};
     return {dir,view:sunMatrix,up:sun.up,strength:up,reach,
             color:mix([1.25,.66,.34],[1.02,.97,.90],high).map(v=>v*up),
             sky:mix([.36,.42,.62],mix([.66,.60,.62],[.60,.66,.76],high),step(-6,5,sun.altitude)),
@@ -7796,19 +7906,19 @@ void main(){
     if(view.interacting)lastMovingAt=performance.now();
     const cssW=canvas.clientWidth,cssH=canvas.clientHeight;
     const ultra=view.quality!=="smooth";
-    const scale=view.size?1:resolution(cssW,cssH,view.interacting||!ultra,performance.now());
+    const scale=view.size?1:resolution(cssW,cssH,view.interacting,performance.now(),view.pinching,ultra);
     const [w,h]=view.size??[Math.max(1,Math.round(cssW*scale)),Math.max(1,Math.round(cssH*scale))];
     if(w!==canvas.width)canvas.width=w;
     if(h!==canvas.height)canvas.height=h;
-    const isMoving=view.interacting||stillIdle===0;
-    // Ultra 4K: 1.5x SSAA + 4x MSAA + FXAA 3.11 when viewing/stationary; ultra-fluid 1.0x 4x MSAA + FXAA while spinning!
+    const isMoving=view.interacting||!resolution.settled||stillIdle===0;
+    // Use the desktop post-process only after the camera stops.
     let ss=1;
     if(ultra&&!view.size&&!isMobile&&(devicePixelRatio||1)<1.5&&!isMoving){
       ss=Math.min(1.5,Math.sqrt(5200000/Math.max(1,w*h)),3600/Math.max(1,Math.max(w,h)));
       if(ss<1.06)ss=1;
     }
     let rw=Math.max(1,Math.round(w*ss)),rh=Math.max(1,Math.round(h*ss));
-    const usePost=ultra&&(!isMobile||!isMoving)&&postAA.ensure(rw,rh);
+    const usePost=ultra&&!isMoving&&!isMobile&&rw*rh<=5500000&&postAA.ensure(rw,rh);
     if(!usePost){rw=w;rh=h;}
     curW=rw;curH=rh;
     const {distance,heading,pitch,target,theme,family,road,water,ring}=view;
@@ -7820,7 +7930,7 @@ void main(){
     distantSite=((distance>(isMobile?950:1350))||(cut&&cut>=4))&&!walk&&!ar;
     const effDist=ar?Math.hypot(ar.xz[0],ar.alt,ar.xz[1]):distance;
     const baseLeaf=walk?.9:Math.min(1,Math.max(.38,1-(effDist-70)/260));
-    leafShare=baseLeaf*(isPhone?.86:1);
+    leafShare=baseLeaf*(isPhone?.65:isTouch?.85:1)*(view.interacting?(isMobile?.26:.80):1);
     const sun=view.sun;
     const golden=theme==="sunset"&&!sun&&!cut&&!walk&&!ar&&!view.roofPlan&&!view.size;
     // the shadow sampler always needs a depth picture behind it, even while the slider is off
@@ -7868,7 +7978,7 @@ void main(){
     }
     if(vpSame)stillIdle=Math.min(stillIdle+1,4);
     else{stillIdle=0;lastMovingAt=performance.now();}
-    const mirrorAmount=ultra&&stillIdle>=2&&!view.interacting&&!ar&&quayLine.length>1&&!isPhone&&water&&!walk&&!cut&&theme!=="cream"?1-smooth(550,1200,distance):0;
+    const mirrorAmount=ultra&&stillIdle>=2&&!view.interacting&&!ar&&quayLine.length>1&&!isMobile&&water&&!walk&&!cut&&theme!=="cream"?1-smooth(550,1200,distance):0;
     const roofPlanOn=Boolean(view.roofPlan&&roofOverlay&&!walk&&!cut);
     const roofHeading=ar?Math.atan2(camera.position.x-towerCentre[0],camera.position.z-towerCentre[1]):heading;
     if(roofPlanOn){
@@ -7880,7 +7990,7 @@ void main(){
       }
     }
     // Only engage offscreen MSAA still-cache once camera is genuinely stationary (>=2 frames) -> zero FBO blit cost during flights/spins!
-    const frozen=stillIdle>=2&&view.cacheScene&&!view.size&&!walk&&!ar&&!view.free&&!cut&&!view.roofPlan&&!view.interacting&&
+    const frozen=stillIdle>=2&&resolution.settled&&view.cacheScene&&!view.size&&!walk&&!ar&&!view.free&&!cut&&!view.roofPlan&&!view.interacting&&
       !view.sun&&!view.district&&!view.showRadii&&!view.poiAnchors?.length&&road&&view.city3d&&city3d.hasData()&&
       distance<1490&&still.ensure(rw,rh);
     const key=frozen?[assetVersion,theme,water,view.frosted,view.hover,rw,rh,...vp.elements.map(v=>Math.round(v*1e5)),...(view.moonDir||[])].join('|'):null;
@@ -7915,6 +8025,10 @@ void main(){
     gl.useProgram(mesh.p);
     gl.uniform1i(mesh.exteriorLook,+(!cut&&!walk&&!ar&&!view.free&&!roofPlanOn&&!sun));
     gl.uniform1i(mesh.orbiting,view.interacting?1:0);
+    // Reuse the sky. No reflection capture or second scene pass.
+    gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,skyPanoTex??detail);
+    gl.uniform1i(mesh.reflectedSky,8);
+    gl.uniform2f(mesh.panorama,(ground.skyPanoYaw??20.8)/360,skyPanoTex?1:0);
     gl.uniform1i(mesh.grain,1);gl.uniform1i(mesh.city,2);gl.uniform1i(mesh.sunMap,7);
     gl.uniform1i(mesh.pure,0);gl.uniform1i(mesh.leafMap,4);
     gl.uniform1f(mesh.golden,+golden);gl.uniform3fv(mesh.sunDir,light.dir);gl.uniform3fv(mesh.sunColor,light.color);
@@ -7962,6 +8076,7 @@ void main(){
       gl.uniformMatrix4fv(map.vp,false,vp.elements);
       gl.uniformMatrix4fv(map.model,false,identity.elements);
       gl.uniform1f(map.golden,+golden);gl.uniform3fv(map.mapEye,_eyeArr);gl.uniform1f(map.night,night);
+      gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,meadow);gl.uniform1i(map.fieldNoise,9);
       gl.uniform1i(map.img,0);
       const creamMap=mapByKey.get("cream");
       if(theme==="cream"&&!creamMap)ensureCream();
@@ -9846,12 +9961,13 @@ function attachShowroom(){
   // 6-scene Luxury Real Estate Showcase Film: Lake B2.1 Peninsula -> CHC01 Hero -> School & Shophouses -> Golden Sunset -> Night City -> CHC01 Crown Finale!
   let film=null;
   const scenes=[
-    {title:"Hồ B2.1 & Bán đảo biệt thự",mode:"day",from:[-.32,.30,520],to:[.12,.25,710],targetFrom:[-200,10,430],targetTo:[-55,12,330],duration:10500},
+    {title:"CHC01 · Hoàng hôn Thanh Hà",intro:true,mode:"sunset",from:[2.14,.099,185],to:[2.26,.079,169],targetFrom:[0,24,0],targetTo:[0,25,0],duration:3900},
+    {title:"Hồ B2.1 & Bán đảo biệt thự",mode:"day",from:[-.186,.463,510],to:[.008,.411,560],targetFrom:[-183,10,446],targetTo:[-129,12,405],duration:5300},
     {title:"Kiến trúc Tòa CHC01 · Cụm B1.2",mode:"day",from:[3.44,.40,185],to:[2.88,.25,162],targetFrom:[0,21,0],targetTo:[0,22,0],duration:9500},
-    {title:"Trường THCS B1.2 & Phố liền kề",mode:"day",from:[-2.58,.36,210],to:[-2.18,.30,175],targetFrom:[-55,10,45],targetTo:[-25,14,18],duration:8500},
-    {title:"Hoàng hôn bên Hồ Thanh Hà",mode:"sunset",from:[.18,.26,640],to:[2.22,.12,180],targetFrom:[-40,12,300],targetTo:[0,24,0],duration:11500},
-    {title:"Thanh Hà lên đèn về đêm",mode:"night",from:[.14,.25,620],to:[2.95,.14,195],targetFrom:[-40,12,300],targetTo:[0,23,0],duration:12000},
-    {title:"Tòa CHC01 tỏa sáng về đêm",mode:"night",from:[2.95,.14,195],to:[3.44,.22,182],targetFrom:[0,23,0],targetTo:[0,22,0],duration:9500}
+    {title:"Trường THCS B1.2 & Phố liền kề",mode:"day",from:[-2.47,.44,174],to:[-2.24,.39,155],targetFrom:[-67,10,35],targetTo:[-49,10,27],duration:8500},
+    {title:"Hoàng hôn trên Tòa CHC01",mode:"sunset",from:[2.66,.174,255],to:[2.22,.083,174],targetFrom:[0,21,0],targetTo:[0,25,0],duration:11500},
+    {title:"Thanh Hà lên đèn",linkedOut:true,mode:"night",from:[2.71,.266,360],to:[2.95,.14,195],targetFrom:[0,13,0],targetTo:[0,23,0],duration:12000},
+    {title:"Tòa CHC01 tỏa sáng về đêm",linkedIn:true,mode:"night",from:[2.95,.14,195],to:[3.40,.147,178],targetFrom:[0,23,0],targetTo:[0,22,0],duration:9500}
   ];
   function start(){
     if(film)return;
@@ -9870,7 +9986,7 @@ function attachShowroom(){
   function finish(){
     if(!film)return;
     const saved=film.backup;film=null;desired=null;
-    $("app").classList.remove("presenting");$("film-controls").hidden=true;
+    $("app").classList.remove("presenting");$("app").style.removeProperty("--film-visibility");$("film-controls").hidden=true;
     beforeNight=saved.beforeNight;state.moonDir=saved.moonDir;
     state.dark=saved.theme==="night";state.golden=saved.theme==="sunset";
     paintThemeButtons();
@@ -9887,21 +10003,33 @@ function attachShowroom(){
     if(!film||film.paused)return false;
     film.elapsed+=film.last?Math.min(180,now-film.last):0;film.last=now;
     if(film.elapsed>=scenes[film.index].duration){film.index=(film.index+1)%scenes.length;film.elapsed=0}
-    // C2-continuous Quintic Smootherstep + Logarithmic zoom -> Steadicam crane motion with zero acceleration jerk!
-    const i=film.index,s=scenes[i],t=film.elapsed/s.duration,a=motion?1:t*t*t*(t*(t*6-15)+10);
+    const i=film.index,s=scenes[i],t=film.elapsed/s.duration,a=motion?1:t*t*(3-2*t);
     const lerp=(x,y)=>x+(y-x)*a,ratio=canvas.clientWidth/canvas.clientHeight;
     const pose=s.to.slice(),from=s.from.slice();
-    if(i===3)pose[0]=sunsetTower().heading;
-    const factor=ratio<.84?.68:1;
+    if(s.mode==="sunset"){
+      const hero=sunsetTower();
+      pose[0]=hero.heading;
+      if(s.intro){
+        from[0]=hero.heading-(ratio<.84?.087:.154);
+        from[1]=hero.pitch+.018;pose[1]=hero.pitch-.004;
+      }
+    }
+    const factor=!s.intro&&ratio<.84?.68:1;
     state.heading=lerp(from[0],pose[0]);state.pitch=lerp(from[1],pose[1])*factor;
-    state.distance=Math.exp(lerp(Math.log(Math.max(1,from[2])),Math.log(Math.max(1,pose[2]))));
+    state.distance=lerp(from[2],pose[2]);
     state.target=[lerp(s.targetFrom[0],s.targetTo[0]),lerp(s.targetFrom[1],s.targetTo[1]),lerp(s.targetFrom[2],s.targetTo[2])];
     if(film.shown!==i){
       film.shown=i;state.dark=s.mode==="night";state.golden=s.mode==="sunset";
-      if(state.dark)moonBearing({heading:i===4?2.78:3.28,pitch:.11});
+      if(s.linkedOut)moonBearing({heading:3.16,pitch:.11});
       $("film-label").textContent=s.title;paintThemeButtons();
-      $("app").classList.remove("film-cut");void $("app").offsetWidth;
-      if(!motion&&(i===0||i===1||i===3||i===4))$("app").classList.add("film-cut");
+    }
+    // Only bridge real cuts. The last two night shots share a continuous camera and moon.
+    if(!motion){
+      let edge=Math.min(s.linkedIn?Infinity:film.elapsed,s.linkedOut?Infinity:s.duration-film.elapsed);
+      if(edge<460 || film.veil){
+        const u=Math.min(1,edge/460);film.veil=u<1;
+        $("app").style.setProperty("--film-visibility",String(.12+.88*u*u*(3-2*u)));
+      }
     }
     $("film-meter").style.transform="scaleX("+t+")";
     return true;
@@ -9955,7 +10083,7 @@ const views={
   tower:{distance:169,heading:3.29,pitch:.395,target:[0,21,0]},
   region:{distance:5800,heading:.43,pitch:1.10,target:[0,0,0]}
 };
-const state={...views.tower,offsetX:0,offsetY:0,theme:"sat",map:"sat",dark:false,golden:false,road:true,water:true,ring:true,roofPlan:false,city3d:true,frosted:true,quality:"ultra",hover:null,cut:null,family:null,sun:null};
+const state={...views.tower,offsetX:0,offsetY:0,theme:"sat",map:"sat",dark:false,golden:false,road:true,water:true,ring:true,roofPlan:false,city3d:true,frosted:true,quality:isTouch?"smooth":"ultra",hover:null,cut:null,family:null,sun:null};
 let panel="overview",showroom,view,pano360=null,ar360=null,selectedUnit=null,poi=null,poiFilter="all",activeAmenity=null,lastTap=0,desired=null;
 const vel={h:0,p:0,tx:0,tz:0,arAz:0,arPitch:0};
 const stopVel=()=>{vel.h=vel.p=vel.tx=vel.tz=vel.arAz=vel.arPitch=0;};
@@ -10473,14 +10601,14 @@ async function startTour(unit){
     tdcbOpen=true;
     const host=$("tdcb-modal");
     const frame=document.createElement("iframe");
-    const q='unit='+encodeURIComponent(unit.code)+'&floor='+encodeURIComponent(floorName(level))+'&embed=1&v=wc2';
+    const q='unit='+encodeURIComponent(unit.code)+'&floor='+encodeURIComponent(floorName(level))+'&embed=1';
     if(data.inlineTour){
       try {
         const template=new TextDecoder().decode(await gunzipBytes(base64Bytes(data.inlineTour)));
         if(!tdcbOpen)return;
         frame.srcdoc=template.replace('__CHC01_TOUR_QUERY__',q);
       } catch(error){tdcbOpen=false;throw error;}
-    }else frame.src='./tour-3d/index.html?'+q;
+    }else frame.src='./tour-3d/index.html?v=20&'+q;
     frame.setAttribute("allow","fullscreen");
     frame.title=`Tham quan 3D căn hộ ${unit.code} · Tầng ${floorName(level)}`;
     host.replaceChildren(frame);
@@ -10686,6 +10814,8 @@ function showUnit(){
     const title=document.createElement("strong");title.textContent="Căn "+selectedUnit.code+" · "+typeFor(selectedUnit.code);
     text.append(title,document.createTextNode("Diện tích tim tường: "+format.format(selectedUnit.gross)+" m²"));
     const looks=viewsFor(selectedUnit).map(v=>v.name);
+    $("unit-view").hidden=!looks.length;
+    $("view-toggle").hidden=!looks.length;
     if(looks.length){
       const line=document.createElement("span");line.className="view-line";
       line.textContent="Tầm view: hướng "+looks.join(" và ")+" · vẽ xa khoảng "+format.format(viewReach(state.cut)/1000)+" km";text.append(line);
@@ -10749,21 +10879,17 @@ function focusUnit(){
 function unitView(){
   if(!selectedUnit)return;
   if(ar360)window.setAr360?.(false);
-  const [x,z]=centroid(selectedUnit);
-  const out=viewsFor(selectedUnit)[0]?.dir??[x+8,4-z];
-  const len=Math.hypot(out[0],out[1])||1;
-  const ox=out[0]/len,oz=-out[1]/len;
-  // Find furthest balcony vertex along the outward view vector so camera stands RIGHT on the balcony edge at exact floor cos + 1.65m!
-  let edgeProj=4.5;
-  for(const [px,pn] of selectedUnit.outline??[]){
-    const proj=(px-x)*ox+(-pn-z)*oz;
-    if(proj>edgeProj)edgeProj=proj;
-  }
-  const bx=x+ox*(edgeProj+.9),bz=z+oz*(edgeProj+.9);
-  const eyeY=(data.floors.levels[state.cut]?.[0]??26)+1.65;
-  const angle=Math.atan2(-ox,-oz);
+  const side=viewsFor(selectedUnit)[0];
+  if(!side){focusUnit();return;}
+  const [dx,dn]=side.dir,len=Math.hypot(dx,dn)||1,ox=dx/len,oz=-dn/len;
+  const [e,n]=side.from;
+  // Use the clear edge of the facade as the origin, with the eye just beyond the railing.
+  const edge=Math.max(0,...selectedUnit.outline.map(([x,y])=>(x-e)*ox+(n-y)*oz));
+  const reach=12,pitch=.112,offset=edge+.63+reach*Math.cos(pitch);
+  const level=data.floors.levels[state.cut][0];
   if(phone.matches)openPanel(false);
-  areaGo({distance:12,pitch:.055,heading:angle,target:[bx+ox*12,Math.max(1.8,eyeY-.65),bz+oz*12]},1050);
+  areaGo({distance:reach,pitch,heading:Math.atan2(-ox,-oz),
+    target:[e+ox*offset,level+1.65-reach*Math.sin(pitch),-n+oz*offset]},1050);
 }
 function floorCamera(level){
   if(ar360){
@@ -11703,7 +11829,7 @@ function attachInput(){
     const paintQ=()=>{
       const u=state.quality==="ultra";
       qBtn.setAttribute("aria-pressed",String(u));
-      qBtn.innerHTML='<span class="ico i-kim-cuong" aria-hidden="true"></span>'+(u?"Ultra 4K":"Mượt 60FPS");
+      qBtn.innerHTML='<span class="ico i-kim-cuong" aria-hidden="true"></span>'+(u?"Ultra":"Mượt");
     };
     paintQ();
     qBtn.onclick=()=>{
@@ -11732,7 +11858,12 @@ function attachInput(){
     if(!tour&&!ar360)reframeSky();
     if(!changed||tour||ar360)return;
     if(panel==="overview"&&state.roofPlan)frameRoof();
-    if(panel==="floors")selectedUnit?previewUnit():floorCamera(state.cut);
+    if(panel==="floors"){
+      // Keep an outward view when changing orientation. A plan needs a new fit.
+      const pose=desired??state;
+      if(selectedUnit&&pose.pitch<.13&&pose.distance<12.05)return;
+      selectedUnit?previewUnit():floorCamera(state.cut);
+    }
   });
   phone.addEventListener("change",()=>{
     setMenu(false);
@@ -11858,10 +11989,10 @@ function attachInput(){
         bearing:(Math.atan2(l.dir[0],l.dir[1])*180/Math.PI+360)%360
       }));
       pano360.open({
-        title:`View 360° thực tế · Căn ${selectedUnit.code} (${typeFor(selectedUnit.code)}) · Tầng ${floorName(state.cut)}`,
-        subtitle:`Tầm nhìn: ${looks.map(l=>l.name).join(" & ") || "360°"} · Kéo xoay hoặc chọn hướng bên dưới`,
+        title:!dirs.length?"Toàn cảnh khu vực · Thanh Hà":`View 360° thực tế · Căn ${selectedUnit.code} (${typeFor(selectedUnit.code)}) · Tầng ${floorName(state.cut)}`,
+        subtitle:!dirs.length?"Chưa xác định hướng nhìn từ căn này":`Tầm nhìn: ${looks.map(l=>l.name).join(" & ") || "360°"} · Kéo xoay hoặc chọn hướng bên dưới`,
         floorLabel:`tầng ${floorName(state.cut)}`,
-        floorY:y,unitXZ:xz,directions:dirs,canSwitch3D:true
+        floorY:y,unitXZ:xz,directions:dirs,canSwitch3D:dirs.length>0
       });
     };
     $("pano360-open").hidden=$("overview-pano360").hidden=false;
@@ -11986,6 +12117,7 @@ async function init(){
     $("loading").hidden=true;
     $("app").classList.add("is-overview");
     showroom.route();
+    if(location.hash==="#trinh-chieu")$("quick-film").click();
     wake();
     let last=0,framing=0,prevFrame=performance.now();
     function frame(now){
@@ -11998,8 +12130,8 @@ async function init(){
       const presenting=showroom.tick(now);
       const active=Boolean(presenting||tour||redraw||desired||arMoving||coasting||playing||fingers.size>0||(now-lastMove<450));
       const animateLighting=(state.dark||state.road&&state.city3d)&&!motion&&!tour&&!ar360&&!state.cut&&!state.roofPlan&&state.distance<1470;
-      // Full 60 FPS for live traffic, water shimmer & breeze (cached still costs <3% GPU -> silky smooth!)
-      const step=active?0:animateLighting?(phone.matches?22:0):(isTouch||phone.matches?160:90);
+
+      const step=active?0:animateLighting?(state.distance>850?63:isTouch||phone.matches?31:16):(isTouch||phone.matches?250:125);
       if(active||now-last>=step){                               // follow display refresh while active, coast at low power while idle
         last=now;redraw=false;
         if(coasting&&!motion){
@@ -12050,7 +12182,10 @@ async function init(){
         const offX=-side/(2*width),offY=panel==="location"&&!small?.17:(top-bottom)/(2*height);
         const fit=panel==="overview"?Math.max(1.03,1.01*height/freeW,.83*height/freeH):
                   panel==="floors"?Math.max(.97,height/freeW,height/freeH):small?1.24:1;
-        const framingGoal=1+(fit-1)*clamp((550-state.distance)/220,0,1);
+        // At the balcony preserve the eye point in metres even as side sheets change size.
+        const balcony=panel==="floors"&&selectedUnit&&!ar360
+          ? clamp((.28-state.pitch)/.15,0,1)*clamp((19-state.distance)/6,0,1) : 0;
+        const framingGoal=1+(fit-1)*clamp((550-state.distance)/220,0,1)*(1-balcony);
         const ease=motion||!framing?1:1-Math.exp(-dt/.087);
         const reframing=Math.abs(state.offsetX-offX)+Math.abs(state.offsetY-offY)+Math.abs(framing-framingGoal)>.001;
         state.offsetX+=(offX-state.offsetX)*ease;
@@ -12069,8 +12204,8 @@ async function init(){
                           ? (panel==="overview"?data.roadLabels.filter(r=>!/^Ngõ\s|^Ngách\s|^Cầu vượt|^Phố Hoàng/i.test(r.name)):data.roadLabels) : null;
         const walk=tourFrame(now);
         const arView=walk?null:ar360;
-        const movingNow=Boolean(presenting||isDragging||coasting||desired||arMoving||playing||walk&&(tour?.walking||tour?.playing&&!tour?.free||tour?.push)||reframing);
-        view.render({...state,cacheScene:!motion&&panel==="overview"&&!movingNow&&!active&&!state.district&&!state.sun,showRadii:panel==="location"&&!state.district,interacting:movingNow,roofPlan:state.roofPlan&&panel!=="amenities",poiAnchors:walk||arView?null:seen,streetNames:walk||arView?null:streetNames,distance:state.distance*framing,tour:walk,ar360:arView},time);
+        const movingNow=Boolean(presenting||fingers.size>0||isDragging||coasting||desired||arMoving||playing||walk&&(tour?.walking||tour?.playing&&!tour?.free||tour?.push)||reframing);
+        view.render({...state,cacheScene:!motion&&panel==="overview"&&!movingNow&&!active&&!state.district&&!state.sun,showRadii:panel==="location"&&!state.district,interacting:movingNow,pinching:fingers.size===2,roofPlan:state.roofPlan&&panel!=="amenities",poiAnchors:walk||arView?null:seen,streetNames:walk||arView?null:streetNames,distance:state.distance*framing,tour:walk,ar360:arView},time);
         updateMeshes(movingNow,framing);
         placeGroundTags();paintDistrictPins();drawAreaHud();
         if(!walk&&!arView&&!state.district&&panel!=="floors"&&labels.length)locateLabels(state.distance,time);

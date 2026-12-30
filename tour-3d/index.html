@@ -166,6 +166,16 @@
   }
   #room-now { color: var(--gold-soft); font-weight: 700; }
 
+  #hide-dock{color:var(--gold-soft);border:1px solid var(--border);background:var(--panel-strong);font:600 12px var(--font);padding:8px 14px;cursor:pointer;border-radius:20px}
+  .dock.folded{display:none}
+  @media(max-width:600px){
+    .top-actions{gap:4px;max-width:150px;flex-wrap:wrap;justify-content:flex-end}
+    #hide-dock{padding:9px 12px;font-size:11px}
+    .room-row .chip{min-height:34px}
+    .dock .ctrl-row{gap:5px}
+    .dock .chip.mode{font-size:11px}
+    .dock .btn-group{gap:5px}
+  }
   /* Tối ưu riêng cho màn hình điện thoại nhỏ */
   @media (max-width: 600px) {
     .head-card { padding: 8px 10px; max-width: calc(100vw - 156px); border-radius: 13px; }
@@ -207,6 +217,7 @@
     <div class="top-actions">
       <button id="btn-radar" class="btn-icon" type="button" aria-pressed="true" title="Hiện/ẩn Radar mặt bằng">Radar</button>
       <button id="btn-exit" class="btn-exit" type="button">✕ Thoát</button>
+      <button id="hide-dock" aria-controls="dock" aria-expanded="true" type="button">Ẩn điều khiển</button>
     </div>
     <div id="radar-wrap">
       <canvas id="radar" width="352" height="316"></canvas>
@@ -244,7 +255,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { buildInteractiveTDCB38Scene } from './scene_interactive_tdcb38.mjs?v=wc2';
+import { buildInteractiveTDCB38Scene } from './scene_interactive_tdcb38.mjs?v=20';
 
 const qs = new URLSearchParams(location.search);
 const unitCode = (qs.get('unit') || 'CH:05').toUpperCase();
@@ -254,7 +265,7 @@ const floorLabel = /^\d+$/.test(floorNum) ? `Tầng ${floorNum.padStart(2, '0')}
 const isEmbed = qs.get('embed') === '1';
 
 const isTouch = matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
-const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || Math.min(innerWidth, innerHeight) < 820;
+const isMobile=isTouch||/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)||Math.min(innerWidth,innerHeight)<820;
 
 const $ = id => document.getElementById(id);
 const canvas = $('stage');
@@ -263,6 +274,11 @@ const rg = radarCanvas.getContext('2d');
 
 // Mặc định thu gọn Radar trên điện thoại nhỏ (< 560px) để ưu tiên tối đa khung nhìn 3D, bấm 1 chạm là mở lại!
 let radarVisible = innerWidth >= 560;
+$('hide-dock').onclick=()=>{
+  const closed=$('dock').classList.toggle('folded');
+  $('hide-dock').setAttribute('aria-expanded',String(!closed));
+  $('hide-dock').textContent=closed?'Hiện điều khiển':'Ẩn điều khiển';
+};
 const syncRadarUI = () => {
   $('radar-wrap').classList.toggle('hidden', !radarVisible);
   $('btn-radar').setAttribute('aria-pressed', String(radarVisible));
@@ -293,36 +309,32 @@ function createResolution(touch) {
   return function(width, height, moving, now) {
     const w = Math.max(1,width), h = Math.max(1,height), area=w*h;
     const mobile = touch || w < 716, compact=mobile && Math.min(w,h)<600;
-    // Ultra-crisp full native Retina resolution inside 3D Apartment Tour (never blurry on iPhone/iPad!)
-    const cap = (limited ? 3.2 : compact ? 4.4 : mobile ? 5.8 : 12.0)*1e6;
-    const nativeDpr = Math.max(1, Math.min(devicePixelRatio || 1, 3));
+    const cap = (limited ? 1.52 : compact ? 1.95 : mobile ? 2.68 : 8.2)*1e6;
     const maxRatio=Math.min(Math.sqrt(cap/area),4096/Math.max(w,h),
-      nativeDpr < 1.5 ? 2.0 : nativeDpr);
+      Math.max(1.5,Math.min(devicePixelRatio||1,compact?2.65:2)));
     if(moving) {
       const elapsed=now-previous;
       if(previous && elapsed>0 && elapsed<145) {
-        cost = .82*cost + .18*Math.min(elapsed/16.67,3.5);
-        busy = cost>1.42 ? busy+1 : 0;
-        fast = cost<1.10 ? fast+1 : 0;
-        if(busy>=4 && penalty<2 && now-lastChange>280) {
+        cost = .80*cost + .20*Math.min(elapsed/16.67,3.5);
+        busy = cost>1.34 ? busy+1 : 0;
+        fast = cost<1.08 ? fast+1 : 0;
+        if(busy>=6 && penalty<3 && now-lastChange>380) {
           penalty++;busy=fast=0;lastChange=now;
-        } else if(fast>54 && penalty>0 && now-lastChange>900) {
+        } else if(fast>78 && penalty>0 && now-lastChange>1400) {
           penalty--;busy=fast=0;lastChange=now;
         }
       } else {cost=1;busy=fast=0;}
-      previous=now;until=now+130;
+      previous=now;until=now+335;
     } else previous=0;
     if(now>=until) return maxRatio;
-    const budget=(limited?1.95:compact?2.65:mobile?3.55:7.0)*1e6;
-    const base=Math.min(maxRatio,Math.sqrt(budget/area),compact?2.35:mobile?1.95:2.0);
-    return Math.min(maxRatio, Math.max(Math.min(maxRatio,1.45),base*[1,.88,.78][penalty]));
+    const budget=(limited?.61:compact?.78:mobile?.96:3.25)*1e6;
+    const base=Math.min(maxRatio,Math.sqrt(budget/area),compact?1.5:mobile?1.08:1.6);
+    return Math.min(maxRatio, Math.max(Math.min(mobile?.72:1,base),base*[1,.85,.71,.59][penalty]));
   };
 }
 
 
-const isTouchMobile = isMobile || isTouch;
-const tourScale=createResolution(isTouchMobile);
-// ALWAYS enable hardware MSAA antialiasing for razor-sharp furniture, mullions & cabinet edges!
+const tourScale=createResolution(isMobile||isTouch);
 const renderer = new THREE.WebGLRenderer({
   canvas, antialias: true, powerPreference: 'high-performance', alpha: false,
 });
@@ -333,17 +345,17 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate = false; // 0 ms shadow cost trong lúc đi bộ -> 60 FPS ổn định trên iPhone/iPad!
 renderer.localClippingEnabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.03;
+renderer.toneMappingExposure = 0.965;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 
-const maxAniso = renderer.capabilities.getMaxAnisotropy ? Math.min(16, renderer.capabilities.getMaxAnisotropy()) : 16;
+const maxAniso = renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 8;
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x071419);
 
 const pmrem = new THREE.PMREMGenerator(renderer);
 const envTex = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environment = envTex;
-scene.environmentIntensity = 0.72;
+scene.environmentIntensity = 0.485;
 
 const camera = new THREE.PerspectiveCamera(62, innerWidth / Math.max(1, innerHeight), 0.06, 260);
 
@@ -372,7 +384,8 @@ ctrl.applyEnvironment(1, 1);
 renderer.shadowMap.needsUpdate = true;
 camera.position.set(0, 1.5, 0);
 camera.lookAt(1, 1.4, 1);
-renderer.compile(scene, camera);
+if (renderer.compileAsync) await renderer.compileAsync(scene, camera);
+else renderer.compile(scene, camera);
 renderer.render(scene, camera);
 ctrl.applyEnvironment(0, 0);
 renderer.shadowMap.needsUpdate = true;
@@ -671,7 +684,12 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
 
 // ── Vòng lặp 60 FPS chính (pre-allocated vectors -> 0 GC pauses!) ──
 let prevNow = performance.now();
-let rafId = 0;
+let rafId = 0, drawUntil = 0, lastChip = -2;
+function refreshView(){ drawUntil = performance.now() + 1350; }
+for (const event of ['resize','pointerdown','pointerup','pointercancel','wheel','keydown','keyup','click','input','focus','pageshow'])
+  addEventListener(event,refreshView,{capture:true,passive:true});
+document.addEventListener('visibilitychange',refreshView);
+canvas.addEventListener('webglcontextrestored',refreshView);
 const isPortrait = () => innerHeight > innerWidth;
 const _camPos = new THREE.Vector3(), _camLook = new THREE.Vector3();
 const _orbPos = new THREE.Vector3(), _orbLook = new THREE.Vector3(0, 0.35, 0), _eLook = new THREE.Vector3(), _wPos = new THREE.Vector3();
@@ -680,9 +698,13 @@ function animate(now) {
   rafId = requestAnimationFrame(animate);
   const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) / 1000));
   prevNow = now;
+  if (document.hidden) return;
+  // Allow the final sharp frame, door and cutaway to settle before resting.
+  if (firstFrame || mode==='dollhouse' || (mode==='auto' && playing) || pointers.size || keys.size || scrubbing || Math.abs(walkPush)>.0001 || walkFwd) drawUntil=now+1350;
+  else if (now>drawUntil) return;
 
   let targetRise = 1, targetDoor = 1;
-  let camFov = isPortrait() ? 70 : 58;
+  let camFov = isPortrait() ? 81 : 66;
   let radarPx = ctrl.CX, radarPy = ctrl.CY, radarYaw = 0, isDoll = false;
 
   if (mode === 'dollhouse') {
@@ -747,7 +769,7 @@ function animate(now) {
       const sw = smooth(seg(tourTime, ctrl.introDuration * 0.36, blendEnd));
       _camPos.copy(_orbPos).lerp(_wPos, sw);
       _camLook.copy(_orbLook).lerp(_eLook, sw);
-      camFov = lerp(42, isPortrait() ? 70 : 58, sw);
+      camFov = lerp(42, isPortrait() ? 81 : 66, sw);
       targetRise = smooth(seg(tourTime, ctrl.introDuration * 0.34, ctrl.introDuration * 0.96));
       targetDoor = Math.max(smooth(seg(tourTime, ctrl.introDuration * 0.44, ctrl.introDuration * 0.98)), p.door);
       isDoll = sw < 0.72;
@@ -757,6 +779,11 @@ function animate(now) {
     } else {
       const p = ctrl.sampleWalk(tourTime);
       const yaw = p.yaw + extraYaw;
+      const lounge=ctrl.stops.find(st=>st.name==='Phòng khách');
+      if(lounge){
+        const emphasis=smooth(seg(tourTime,lounge.viewTime-2.6,lounge.viewTime-.43))*(1-smooth(seg(tourTime,lounge.viewTime+2.1,lounge.viewTime+4.3)));
+        camFov+=(isPortrait()?6:5)*emphasis;
+      }
       const pitch = clamp(p.pitch + extraPitch, -0.95, 0.95);
       const cosP = Math.cos(pitch);
       _camPos.set(p.x, p.y, p.z);
@@ -774,7 +801,10 @@ function animate(now) {
 
     $('scrub-fill').style.width = `${(100 * clamp(tourTime / Math.max(0.1, ctrl.walkEnd), 0, 1)).toFixed(2)}%`;
     const activeIdx = ctrl.stops.findLastIndex(s => s.time <= tourTime + 0.15);
-    chipEls.forEach((el, i) => el.setAttribute('aria-pressed', String(i === activeIdx)));
+    if (activeIdx!==lastChip){
+      lastChip=activeIdx;
+      chipEls.forEach((el,i)=>el.setAttribute('aria-pressed', String(i===activeIdx)));
+    }
   }
 
   // Làm mượt lát cắt BIM & mở cửa — chỉ nướng lại shadow map 1 lần khi ổn định trạng thái (0 ms shadow overhead trong lúc đi bộ!)
@@ -794,7 +824,7 @@ function animate(now) {
     camera.updateProjectionMatrix();
   }
   camera.lookAt(_camLook);
-  const activeMotion=mode==="dollhouse" || (mode==="auto" && playing) || pointers.size>0 || keys.size>0 || Math.abs(walkPush)>.001 || walkFwd!==0;
+  const activeMotion=scrubbing || mode==="dollhouse" || (mode==="auto" && playing) || pointers.size>0 || keys.size>0 || Math.abs(walkPush)>.001 || walkFwd!==0;
   const scale=tourScale(innerWidth,innerHeight,activeMotion,now);
   if(Math.abs(scale-renderer.getPixelRatio())>.001)renderer.setPixelRatio(scale);
   renderer.render(scene, camera);
@@ -810,7 +840,8 @@ function animate(now) {
 rafId = requestAnimationFrame(animate);
 
 // Dọn sạch VRAM tức thì khi đóng trang / đóng modal (chống tràn bộ nhớ trên iOS Safari!)
-addEventListener('pagehide', () => {
+addEventListener('pagehide', event => {
+  if(event.persisted)return;
   cancelAnimationFrame(rafId);
   renderer.dispose();
   const gl = renderer.getContext();
