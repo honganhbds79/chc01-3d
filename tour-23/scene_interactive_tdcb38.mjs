@@ -581,6 +581,52 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
     addBox(mainDoorPivot, pMat, 0.28, 0.14, 0.062, mdLen * 0.50, 1.54, 0, { cast: false });
   }
 
+  // Hành lang chung cư ngoài cửa chính (chỉ hiện khi bước vào / Trước cửa, ẩn hoàn toàn ở chế độ Cắt mái 3D!)
+  const corridorGroup = new THREE.Group();
+  {
+    const dcx = toX(md.hinge[0] + md.closed[0] * md.length * 0.5);
+    const dcz = toZ(md.hinge[1] + md.closed[1] * md.length * 0.5);
+    const outX = -md.open[0], outZ = -md.open[1];
+    corridorGroup.position.set(dcx, 0, dcz);
+    corridorGroup.rotation.y = Math.atan2(outX, outZ);
+    const cw = 4.24, cd = 2.58, zStart = 0.09, zMid = zStart + cd * 0.5, zEnd = zStart + cd;
+    // Sàn hành lang lát gạch sáng + bậc đá marble ngưỡng cửa
+    addBox(corridorGroup, M.kitchenTile, cw, 0.04, cd + 0.06, 0, -0.022, zMid, { cast: false });
+    addBox(corridorGroup, M.marbleTop, mdLen + 0.20, 0.014, 0.26, 0, 0.002, 0.14, { cast: false });
+    // Trần hành lang + 2 đèn downlight ấm
+    addBox(corridorGroup, M.ceilingMat, cw, 0.05, cd + 0.06, 0, H + 0.025, zMid, { cast: false, recv: false });
+    for (const lx of [-0.95, 0.95]) {
+      const bz = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.016, 16), M.matteBlack);
+      bz.position.set(lx, H - 0.008, 1.25); corridorGroup.add(bz);
+      const glw = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.050, 0.018, 16), M.ledWarm);
+      glw.position.set(lx, H - 0.012, 1.25); corridorGroup.add(glw);
+    }
+    // Tường hành lang đối diện + len chân tường gỗ + nẹp đồng đứng sang trọng
+    addBox(corridorGroup, M.wallCream, cw, H, 0.08, 0, H * 0.5, zEnd, { cast: false });
+    addBox(corridorGroup, M.doorWood, cw - 0.04, 0.10, 0.02, 0, 0.05, zEnd - 0.05, { cast: false });
+    for (const gx of [-1.15, 1.15]) {
+      addBox(corridorGroup, M.brushedGold, 0.028, H - 0.16, 0.016, gx, H * 0.5 + 0.04, zEnd - 0.045, { cast: false });
+    }
+    // Hai tường cánh trái & phải hành lang (kín góc nhìn 360°, không hở trời)
+    addBox(corridorGroup, M.wallCream, 0.08, H, cd + 0.06, -cw * 0.5, H * 0.5, zMid, { cast: false });
+    addBox(corridorGroup, M.wallCream, 0.08, H, cd + 0.06,  cw * 0.5, H * 0.5, zMid, { cast: false });
+    addBox(corridorGroup, M.doorWood, 0.02, 0.10, cd, -cw * 0.5 + 0.05, 0.05, zMid, { cast: false });
+    addBox(corridorGroup, M.doorWood, 0.02, 0.10, cd,  cw * 0.5 - 0.05, 0.05, zMid, { cast: false });
+    // Mảng tường ngoài mặt cửa chính & khung viền đồng sang trọng bao quanh cửa vào căn hộ
+    const flankW = Math.max(0.24, cw * 0.5 - (mdLen * 0.5 + 0.06));
+    const flankX = mdLen * 0.5 + 0.06 + flankW * 0.5;
+    addBox(corridorGroup, M.wallCream, flankW, H, 0.06, -flankX, H * 0.5, 0.11, { cast: false });
+    addBox(corridorGroup, M.wallCream, flankW, H, 0.06,  flankX, H * 0.5, 0.11, { cast: false });
+    addBox(corridorGroup, M.doorWood, flankW, 0.10, 0.02, -flankX, 0.05, 0.145, { cast: false });
+    addBox(corridorGroup, M.doorWood, flankW, 0.10, 0.02,  flankX, 0.05, 0.145, { cast: false });
+    addBox(corridorGroup, M.wallCream, mdLen + 0.18, Math.max(0.1, H - 2.23), 0.06, 0, 2.23 + Math.max(0.1, H - 2.23) * 0.5, 0.11, { cast: false });
+    addBox(corridorGroup, M.brushedGold, 0.036, 2.28, 0.024, -(mdLen * 0.5 + 0.08), 1.14, 0.14, { cast: false });
+    addBox(corridorGroup, M.brushedGold, 0.036, 2.28, 0.024,  (mdLen * 0.5 + 0.08), 1.14, 0.14, { cast: false });
+    addBox(corridorGroup, M.brushedGold, mdLen + 0.196, 0.036, 0.024, 0, 2.28, 0.14, { cast: false });
+  }
+  corridorGroup.visible = false;
+  root.add(corridorGroup);
+
   // Khuôn gỗ & lanh-tô cho các cửa thông phòng (để thông thoáng không chắn ống kính WC/PN!)
   for (let i = 1; i < spec.mota.doors.length; i++) {
     const dr = spec.mota.doors[i];
@@ -1191,12 +1237,41 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
   fill.position.set(-front.nx*9,8,-front.nz*9);
   scene.add(fill);
 
-  for (const [cx, cy, radPx] of spec.mota.ceiling) {
-    const inten = radPx >= 20 ? 1.12 : (radPx >= 14 ? .91 : .72);
-    const dist = radPx >= 20 ? 6.5 : 4.8;
-    const pl = new THREE.PointLight(0xffe5bf, inten*.91, dist, 1.85);
-    pl.position.set(toX(cx), 2.18, toZ(cy));
-    scene.add(pl);
+  // Fixed 4 PointLights across ALL 34 apartments -> 100% ANGLE D3D11 PBR shader cache hit (zero 12-13s recompile stalls!)
+  const rawLights = (spec.mota.ceiling || []).slice();
+  const pickedLights = [];
+  if (rawLights.length <= 4) {
+    pickedLights.push(...rawLights);
+  } else {
+    rawLights.sort((a, b) => (b[2] || 0) - (a[2] || 0));
+    pickedLights.push(rawLights.shift());
+    while (pickedLights.length < 4 && rawLights.length) {
+      let bestIdx = 0, bestScore = -1;
+      for (let i = 0; i < rawLights.length; i++) {
+        const [cx, cy, r] = rawLights[i];
+        const minD = Math.min(...pickedLights.map(p => Math.hypot(cx - p[0], cy - p[1])));
+        const score = minD * (0.72 + 0.28 * Math.min(1, (r || 12) / 22));
+        if (score > bestScore) { bestScore = score; bestIdx = i; }
+      }
+      pickedLights.push(rawLights.splice(bestIdx, 1)[0]);
+    }
+  }
+  const lightBoost = (spec.mota.ceiling?.length || 4) > 4 ? 1.12 : 1.0;
+  const distBoost = (spec.mota.ceiling?.length || 4) > 4 ? 1.24 : 1.0;
+  for (let i = 0; i < 4; i++) {
+    const item = pickedLights[i];
+    if (item) {
+      const [cx, cy, radPx] = item;
+      const inten = (radPx >= 20 ? 1.12 : (radPx >= 14 ? 0.91 : 0.72)) * lightBoost;
+      const dist = (radPx >= 20 ? 6.5 : 4.8) * distBoost;
+      const pl = new THREE.PointLight(0xffe5bf, inten * 0.91, dist, 1.85);
+      pl.position.set(toX(cx), 2.18, toZ(cy));
+      scene.add(pl);
+    } else {
+      const pl = new THREE.PointLight(0xffe5bf, 0, 1, 2);
+      pl.position.set(0, 2.18, 0);
+      scene.add(pl);
+    }
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -1372,6 +1447,7 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
     M.ledCove.opacity = ceilAlpha;
     for (const dm of downlightMats) dm.opacity = ceilAlpha;
     ceilingGroup.visible = ceilAlpha > 0.02;
+    corridorGroup.visible = rp > 0.38;
 
     scanRing.position.y = Math.min(H, clipY.constant);
     scanRingMat.opacity = scanGlow * 0.92;
@@ -1399,7 +1475,7 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
     root.updateMatrixWorld(true);
     const cells=new Map();
     function visit(obj){
-      if(obj===ceilingGroup||obj===mainDoorPivot||!obj.visible)return;
+      if(obj===ceilingGroup||obj===corridorGroup||obj===mainDoorPivot||!obj.visible)return;
       const geo=obj.geometry,mat=obj.material;
       if(obj.isMesh&&mat&&!Array.isArray(mat)&&!mat.transparent&&!obj.isSkinnedMesh&&obj.matrixWorld.determinant()>0){
         const e=obj.matrixWorld.elements;
@@ -1450,7 +1526,7 @@ export function buildInteractiveTDCB38Scene(scene, spec, opts = {}) {
       for(const m of meshes)m.removeFromParent();
       root.add(surface);
     }
-    for(const child of root.children)if(child!==mainDoorPivot&&child!==ceilingGroup)child.traverse(obj=>{
+    for(const child of root.children)if(child!==mainDoorPivot&&child!==ceilingGroup&&child!==corridorGroup)child.traverse(obj=>{
       obj.updateMatrix();obj.matrixAutoUpdate=false;
     });
   }

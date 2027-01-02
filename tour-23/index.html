@@ -115,7 +115,7 @@
   /* Thanh điều khiển nổi phía dưới */
   .dock {
     position: fixed; left: 50%; bottom: max(12px, env(safe-area-inset-bottom)); z-index: 20;
-    transform: translateX(-50%); width: min(680px, calc(100vw - 20px));
+    transform: translateX(-50%); width: min(1040px, calc(100vw - 24px));
     background: var(--panel-strong); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
     border: 1px solid var(--border); border-radius: 20px;
     padding: 10px 12px 9px; display: flex; flex-direction: column; gap: 8px;
@@ -123,8 +123,11 @@
   }
   .room-row {
     display: flex; align-items: center; gap: 6px; overflow-x: auto; scrollbar-width: none;
-    padding-bottom: 1px;
+    padding-bottom: 1px; scroll-behavior: smooth;
   }
+  .room-row.has-right { -webkit-mask-image: linear-gradient(90deg, #000 88%, rgba(0,0,0,0.12)); mask-image: linear-gradient(90deg, #000 88%, rgba(0,0,0,0.12)); }
+  .room-row.has-left { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.12), #000 12%); mask-image: linear-gradient(90deg, rgba(0,0,0,0.12), #000 12%); }
+  .room-row.has-left.has-right { -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,0.12), #000 10%, #000 90%, rgba(0,0,0,0.12)); mask-image: linear-gradient(90deg, rgba(0,0,0,0.12), #000 10%, #000 90%, rgba(0,0,0,0.12)); }
   .room-row::-webkit-scrollbar { display: none; }
   .chip {
     appearance: none; border: 1px solid rgba(255, 255, 255, 0.14);
@@ -255,7 +258,7 @@
 <script type="module">
 import * as THREE from 'three';
 import { RoomEnvironment } from './vendor/RoomEnvironment.js';
-import { buildInteractiveTDCB38Scene } from './scene_interactive_tdcb38.mjs?v=24';
+import { buildInteractiveTDCB38Scene } from './scene_interactive_tdcb38.mjs?v=25';
 
 const qs = new URLSearchParams(location.search);
 const unitCode = (qs.get('unit') || 'CH:05').toUpperCase();
@@ -412,6 +415,14 @@ const chipEls = ctrl.stops.map((st, idx) => {
   roomChipsEl.appendChild(b);
   return b;
 });
+function syncRoomRowFade() {
+  const el = roomChipsEl;
+  el.classList.toggle('has-left', el.scrollLeft > 4);
+  el.classList.toggle('has-right', el.scrollWidth - el.clientWidth - el.scrollLeft > 4);
+}
+roomChipsEl.addEventListener('scroll', syncRoomRowFade, { passive: true });
+addEventListener('resize', syncRoomRowFade, { passive: true });
+requestAnimationFrame(syncRoomRowFade);
 
 // ── Trạng thái điều khiển 3 chế độ (auto · dollhouse · free) ──
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -636,27 +647,41 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
   rg.fillStyle = '#f3d396'; rg.textBaseline = 'top';
   rg.fillText(`RADAR · ${meta.code}`, 12, 10);
   rg.textAlign = 'right'; rg.fillStyle = '#f8dfab';
-  rg.fillText('LIVE 60FPS', W - 12, 10);
+  rg.fillText(`${Math.min(60, Math.max(1, Math.round(liveFps)))} FPS`, W - 12, 10);
   rg.textAlign = 'left';
 
   for (const rm of spec.radarRooms) {
     const ring = rm.pts || [[rm.x0, rm.y0],[rm.x1, rm.y0],[rm.x1, rm.y1],[rm.x0, rm.y1]];
     let occupied = false;
+    let minRx = Infinity, maxRx = -Infinity, minRy = Infinity, maxRy = -Infinity;
     rg.beginPath();
     for (let i=0, j=ring.length-1; i<ring.length; j=i++) {
       const [x,y] = ring[i], [u,v] = ring[j];
-      if (i) rg.lineTo(mx(x),my(y));
-      else rg.moveTo(mx(x),my(y));
+      const rx = mx(x), ry = my(y);
+      minRx = Math.min(minRx, rx); maxRx = Math.max(maxRx, rx);
+      minRy = Math.min(minRy, ry); maxRy = Math.max(maxRy, ry);
+      if (i) rg.lineTo(rx,ry);
+      else rg.moveTo(rx,ry);
       if ((y>camPy)!==(v>camPy) && camPx < (u-x)*(camPy-y)/(v-y)+x) occupied = !occupied;
     }
     rg.closePath();
     const inside = !isDoll && occupied;
     rg.fillStyle = inside ? 'rgba(234, 205, 149, 0.28)' : 'rgba(255, 255, 255, 0.04)';
     rg.fill();
-    rg.font = '700 11px "Be Vietnam Pro", sans-serif';
-    rg.fillStyle = inside ? '#f3d396' : 'rgba(220,238,240,0.48)';
+    const rmW = Math.max(14, maxRx - minRx - 6), rmH = Math.max(10, maxRy - minRy - 4);
+    let fs = 10.5;
+    do {
+      rg.font = `700 ${fs.toFixed(1)}px "Be Vietnam Pro", sans-serif`;
+      if (rg.measureText(rm.label).width <= rmW && fs <= rmH) break;
+      fs -= 0.7;
+    } while (fs >= 7.2);
+    const lx = mx(rm.cx ?? (rm.x0+rm.x1)/2), ly = my(rm.cy ?? (rm.y0+rm.y1)/2);
+    const tw = rg.measureText(rm.label).width;
+    rg.fillStyle = 'rgba(7, 21, 27, 0.74)';
+    rg.fillRect(lx - tw * 0.5 - 3, ly - fs * 0.62, tw + 6, fs * 1.24);
+    rg.fillStyle = inside ? '#f3d396' : 'rgba(220,238,240,0.68)';
     rg.textAlign = 'center'; rg.textBaseline = 'middle';
-    rg.fillText(rm.label, mx(rm.cx ?? (rm.x0+rm.x1)/2), my(rm.cy ?? (rm.y0+rm.y1)/2));
+    rg.fillText(rm.label, lx, ly);
   }
   rg.textAlign = 'left';
 
@@ -690,7 +715,7 @@ function drawRadar(camPx, camPy, yawRad, isDoll) {
 
 // ── Vòng lặp 60 FPS chính (pre-allocated vectors -> 0 GC pauses!) ──
 let prevNow = performance.now();
-let rafId = 0, drawUntil = 0, lastChip = -2;
+let rafId = 0, drawUntil = 0, lastChip = -2, liveFps = 60;
 function refreshView(){ drawUntil = performance.now() + 1350; }
 for (const event of ['resize','pointerdown','pointerup','pointercancel','wheel','keydown','keyup','click','input','focus','pageshow'])
   addEventListener(event,refreshView,{capture:true,passive:true});
@@ -702,8 +727,10 @@ const _orbPos = new THREE.Vector3(), _orbLook = new THREE.Vector3(0, 0.35, 0), _
 
 function animate(now) {
   rafId = requestAnimationFrame(animate);
-  const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) / 1000));
+  const rawDt = (now - prevNow) / 1000;
+  const dt = Math.min(0.05, Math.max(0.001, rawDt));
   prevNow = now;
+  if (rawDt > 0.004 && rawDt < 0.25) liveFps = liveFps * 0.88 + (1 / rawDt) * 0.12;
   if (document.hidden) return;
   // Allow the final sharp frame, door and cutaway to settle before resting.
   if (firstFrame || mode==='dollhouse' || (mode==='auto' && playing) || pointers.size || keys.size || scrubbing || Math.abs(walkPush)>.0001 || walkFwd) drawUntil=now+1350;
@@ -830,6 +857,10 @@ function animate(now) {
     if (activeIdx!==lastChip){
       lastChip=activeIdx;
       chipEls.forEach((el,i)=>el.setAttribute('aria-pressed', String(i===activeIdx)));
+      if(activeIdx>=0&&chipEls[activeIdx]){
+        chipEls[activeIdx].scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'});
+        setTimeout(syncRoomRowFade,260);
+      }
     }
   }
 
